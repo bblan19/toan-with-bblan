@@ -1,0 +1,36 @@
+Tên đề: Đề mẫu ba câu
+Loại: tong-hop
+Thời gian: 10
+
+PHẦN I
+
+Câu 1.
+Chuyên đề: ham-so
+Hàm số $y=x^3-3x$ đạt cực đại tại
+A. $x=1$
+B. $x=-1$
+C. $x=2$
+D. $x=0$
+Đáp án: B
+Tư duy: Giải $y'=0$ rồi xét dấu.
+Lời giải: $y'=3x^2-3=0\Leftrightarrow x=\pm1$. $y'$ đổi dấu từ dương sang âm tại $x=-1$.
+
+PHẦN II
+
+Câu 1.
+Chuyên đề: xac-suat-dk
+Một hộp có 3 bi đỏ và 2 bi xanh. Lấy lần lượt hai viên bi, không trả lại.
+a) Xác suất viên thứ nhất màu đỏ là $0{,}6$.
+b) Biết viên thứ nhất màu đỏ, xác suất viên thứ hai màu đỏ là $0{,}5$.
+c) Xác suất cả hai viên màu đỏ là $0{,}36$.
+d) Xác suất hai viên khác màu là $0{,}6$.
+Đáp án: ĐĐSĐ
+Lời giải: c) $0{,}6\cdot0{,}5=0{,}3$.
+
+PHẦN III
+
+Câu 1.
+Chuyên đề: nguyen-ham
+Tính $\displaystyle\int_0^3 2x\,dx$.
+Đáp án: 9
+Lời giải: $x^2\Big|_0^3=9$.
