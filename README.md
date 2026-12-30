@@ -1,6 +1,6 @@
 # Toán with bblan
 
-Web ôn thi tốt nghiệp THPT môn Toán: 13 chuyên đề, đề luyện theo dạng, đề tổng hợp. Học sinh nộp bài là có điểm và lời giải. Giáo viên xem được học sinh sai câu nào, yếu dạng nào, và tự thêm đề ngay trên web.
+Web ôn thi tốt nghiệp THPT môn Toán: 13 chuyên đề với 83 dạng bài, đề luyện theo dạng, đề tổng hợp. Học sinh nộp bài là có điểm và lời giải. Giáo viên xem được học sinh sai câu nào, yếu dạng nào, và tự thêm đề ngay trên web.
 
 - **Trang web** (thư mục này) chạy trên GitHub Pages.
 - **Back end** (`backend/Code.gs`) chạy trên Google Apps Script, lưu đề và kết quả vào một Google Sheet của bạn.
@@ -83,7 +83,7 @@ Phần I mỗi câu 0,25 điểm. Phần II mỗi câu đúng 1, 2, 3, 4 ý đư
 
 ```
 index.html, css/, js/     trang web, không cần bước biên dịch
-js/chuyen-de.js           nội dung 13 chuyên đề
+js/chuyen-de.js           nội dung 13 chuyên đề; mỗi dạng gồm tên, cách làm, ví dụ, lời giải
 js/phan-tich.js           bộ đọc đề viết bằng chữ
 hinh/                     hình vẽ của các đề ban đầu
 logo/                     logo, ảnh đại diện, biểu tượng (SVG và PNG)
@@ -92,7 +92,7 @@ thu-vien/                 KaTeX, pdf.js, phông Be Vietnam Pro
 kiem-thu/                 chạy thử trên máy bằng một Google Sheet giả
 ```
 
-Kiểm tra bộ đọc đề và cách chấm:
+Kiểm tra bộ đọc đề, cách chấm và tệp chuyên đề:
 
 ```bash
 node kiem-thu/kiem-thu.js
@@ -103,3 +103,7 @@ Chạy thử cả web tại `http://localhost:8123`, mật khẩu giáo viên l�
 ```bash
 node kiem-thu/may-chu.js
 ```
+
+## Nguồn tham khảo
+
+Cách chia dạng bài có đối chiếu với danh mục chuyên đề đăng công khai trên [Nguyễn Bảo Vương Blog](https://www.toannbv.vn/) và với đề thi tốt nghiệp THPT môn Toán năm 2025, 2026. Phần cách làm, ví dụ và lời giải trong mục Chuyên đề được soạn riêng cho web này.

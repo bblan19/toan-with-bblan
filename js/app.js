@@ -43,11 +43,23 @@
   }
 
   /* ---------- Hiện chữ có công thức, bảng, hình ---------- */
+  /* Cho công thức dài ngắt dòng sau dấu quan hệ (=, <, ⇔…). Sau dấu +, − chỉ ngắt khi vế đó quá dài. */
+  function choNgat(ct) {
+    const khoi = ct.split('</span><span class="base">'), dai = [];
+    const laQuanHe = (k) => k.lastIndexOf('<span class="mrel') > k.lastIndexOf('<span class="mbin');
+    let ve = 0;
+    const thuoc = khoi.map((k) => {
+      dai[ve] = (dai[ve] || 0) + k.replace(/^[\s\S]*class="katex-html"[^>]*>/, '').replace(/<[^>]*>/g, '').length;
+      return laQuanHe(k) ? ve++ : ve;
+    });
+    return khoi.map((k, i) => (i === khoi.length - 1 ? k : k + '</span>' + (laQuanHe(k) || dai[thuoc[i]] > 18 ? '<wbr>' : '') + '<span class="base">')).join('');
+  }
   function hienChu(s) {
     const toan = [];
     s = String(s || '').replace(/\$\$([^$]+)\$\$|\$([^$]+)\$/g, (_, a, b) => {
-      toan.push(window.katex.renderToString(a || b, { displayMode: !!a, throwOnError: false, macros: { '\\vt': '\\overrightarrow{#1}' } }));
-      return `\u0001${toan.length - 1}\u0002`;
+      const ct = window.katex.renderToString(a || b, { displayMode: !!a, throwOnError: false, macros: { '\\vt': '\\overrightarrow{#1}' } });
+      toan.push(a || b.length <= 16 ? ct : choNgat(ct)); // công thức ngắn không ngắt dòng ở giữa
+      return `\u0001${a ? 'k' : ''}${toan.length - 1}\u0002`;
     });
     s = esc(s).replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/\*([^*\s][^*\n]*)\*/g, '<em>$1</em>');
     const ra = []; let bang = [];
@@ -63,7 +75,9 @@
       if (h) ra.push(hinh(h[1])); else if (d) ra.push(`<p>${d}</p>`);
     }
     dongBang();
-    return ra.join('').replace(/\u0001(\d+)\u0002/g, (_, i) => toan[i]);
+    // Dấu câu và đơn vị đứng ngay sau công thức được gói cùng công thức để không rớt xuống dòng riêng.
+    return ra.join('').replace(/\u0001k(\d+)\u0002/g, (_, i) => toan[i])
+      .replace(/\u0001(\d+)\u0002([.,;:?!)]*(?: (?:mm|cm|dm|m|km|g|kg|N|lít|giây|phút|giờ)(?!\p{L}))?)/gu, (_, i, sau) => `<span class="lien">${toan[i]}${sau}</span>`);
   }
   function hinh(nguon) {
     const m = nguon.match(/^anh:([\w-]+)$/);
@@ -131,7 +145,8 @@
     main.innerHTML = `<p class="nho"><a href="#/">Tất cả chuyên đề</a></p><h1>${esc(c.ten)}</h1><p class="mo">${esc(c.mo)}</p>
       <div class="hai-cot"><div class="khung kien-thuc">
         <section><h2>Kiến thức cần nhớ</h2><ul>${c.nho.map((x) => `<li>${hienChu(x).replace(/<\/?p>/g, '')}</li>`).join('')}</ul></section>
-        <section><h2>Các dạng thường gặp</h2><dl>${c.dang.map(([a, b]) => `<dt>${esc(a)}</dt><dd>${hienChu(b)}</dd>`).join('')}</dl></section>
+        <section><h2>Các dạng thường gặp</h2><dl>${c.dang.map(([ten, cach, vd, giai], i) => `<dt>Dạng ${i + 1}. ${esc(ten)}</dt><dd>${hienChu(cach)}
+          <details class="vi-du"><summary><b>Ví dụ.</b> ${hienChu(vd).replace(/<\/?p>/g, '')} <span class="xem">Xem lời giải</span><span class="an">Ẩn lời giải</span></summary><div class="chu">${hienChu(giai)}</div></details></dd>`).join('')}</dl></section>
         <section class="nhac"><h2>Chỗ hay sai</h2><ul>${c.sai.map((x) => `<li>${hienChu(x).replace(/<\/?p>/g, '')}</li>`).join('')}</ul></section></div>
       <aside><div class="khung"><h2>Trong đề thi thật</h2><p style="margin-top:.5em">Mã đề 0101 năm 2025: <b>${c.so25} câu</b><br>Mã đề 0103 năm 2026: <b>${c.so26} câu</b></p><p class="nho">Mỗi đề có 22 câu. Mỗi câu được xếp vào một chuyên đề chính.</p>
         <a class="nut" href="#/luyen/${c.id}">Luyện nhanh 10 câu</a></div><div id="de-cd"></div></aside></div>`;

@@ -1,5 +1,5 @@
 /* Chạy: node kiem-thu/kiem-thu.js [thư mục chứa các đề .txt]
-   Kiểm tra bộ đọc đề và cách chấm của back end trên Google Sheet giả. */
+   Kiểm tra bộ đọc đề, cách chấm của back end trên Google Sheet giả, và tệp chuyên đề. */
 const fs = require('fs'), path = require('path'), assert = require('assert');
 const goc = path.join(__dirname, '..');
 const { taoMay } = require('./gia-lap.js'), P = require('../js/phan-tich.js');
@@ -58,4 +58,22 @@ bai('hình lưu và đọc lại nguyên vẹn, xoá đề thì xoá hình', () 
 });
 bai('sửa đề ngắn hơn không để sót dữ liệu cũ', () => { const x = goi('gvXemDe', { ve, id: d0.id }); goi('gvLuuDe', { ve, de: { ...x, phan: [x.phan[0]] } }); assert.strictEqual(goi('gvXemDe', { ve, id: d0.id }).phan.length, 1); goi('gvLuuDe', { ve, de: x }); assert.strictEqual(goi('gvXemDe', { ve, id: d0.id }).phan.length, 3); });
 bai('sai mật khẩu 5 lần thì khoá tạm', () => { for (let i = 0; i < 5; i++) assert.throws(() => goi('dangNhap', { matKhau: 'sai' }), /chưa đúng/); assert.throws(() => goi('dangNhap', { matKhau: 'mat-khau-thu' }), /quá nhiều lần/); });
+bai('chuyên đề: mỗi dạng đủ tên, cách làm, ví dụ, lời giải; công thức nào cũng đọc được', () => {
+  const w = {}; new Function('window', fs.readFileSync(path.join(goc, 'js/chuyen-de.js'), 'utf8'))(w);
+  const katex = require('../thu-vien/katex/katex.min.js'), cd = w.CHUYEN_DE;
+  const canhBao = console.warn; console.warn = () => {}; // chữ có dấu trong \text vẫn hiện đúng, không cần nhắc
+  assert.strictEqual(new Set(cd.map((c) => c.id)).size, cd.length);
+  for (const nam of ['so25', 'so26']) assert.strictEqual(cd.reduce((t, c) => t + c[nam], 0), 22);
+  for (const c of cd) {
+    for (const d of c.dang) assert(d.length === 4 && d.every((x) => typeof x === 'string' && x.trim()), `${c.id}: dạng "${d[0]}" thiếu phần`);
+    for (const x of [...c.nho, ...c.sai, ...c.dang.flat()]) {
+      const khuc = x.split('$'); assert(khuc.length % 2, `${c.id}: thiếu một dấu $ trong "${x.slice(0, 60)}"`);
+      for (const t of khuc.filter((_, i) => i % 2)) {
+        try { katex.renderToString(t, { throwOnError: true, strict: false, macros: { '\\vt': '\\overrightarrow{#1}' } }); }
+        catch (e) { assert.fail(`${c.id}: công thức viết hỏng: ${t}`); }
+      }
+    }
+  }
+  console.warn = canhBao;
+});
 console.log(`Đạt cả ${n} mục.`);
