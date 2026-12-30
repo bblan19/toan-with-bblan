@@ -79,6 +79,9 @@
     return ra.join('').replace(/\u0001k(\d+)\u0002/g, (_, i) => toan[i])
       .replace(/\u0001(\d+)\u0002([.,;:?!)]*(?: (?:mm|cm|dm|m|km|g|kg|N|lít|giây|phút|giờ)(?!\p{L}))?)/gu, (_, i, sau) => `<span class="lien">${toan[i]}${sau}</span>`);
   }
+  /* Câu lấy nguyên văn hiện "Nguồn: …". Câu đổi số liệu đã ghi sẵn "Tham khảo …", câu tự soạn ghi "Tự soạn". */
+  const chuNguon = (s) => (/^(tham khảo|tự soạn)/i.test(s) ? '' : 'Nguồn: ') + esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;)]/g, (u) => `<a href="${u}" target="_blank" rel="noopener">${u.split('/')[2]}</a>`);
+  const dongNguon = (s) => (s ? `<p class="nguon-cau">${chuNguon(s)}</p>` : '');
   function hinh(nguon) {
     const m = nguon.match(/^anh:([\w-]+)$/);
     if (m) return `<img class="hinh" data-anh="${m[1]}" alt="Hình vẽ của câu hỏi">`;
@@ -139,15 +142,18 @@
       <p class="nho" style="margin-top:12px">Mười ô tròn cho biết bạn đã đạt bao nhiêu phần điểm của chuyên đề đó, tính từ các bài đã nộp trên máy này.</p>`;
   }
 
+  const cacDang = (ds, tu) => `<dl>${ds.map(([ten, cach, vd, giai], i) => `<dt>Dạng ${tu + i}. ${esc(ten)}</dt><dd>${hienChu(cach)}
+    <details class="vi-du"><summary><b>Ví dụ.</b> ${hienChu(vd).replace(/<\/?p>/g, '')} <span class="xem">Xem lời giải</span><span class="an">Ẩn lời giải</span></summary><div class="chu">${hienChu(giai)}</div></details></dd>`).join('')}</dl>`;
   async function trangChuyenDe(id) {
     const c = CD.find((x) => x.id === id);
     if (!c) return trangChu();
     main.innerHTML = `<p class="nho"><a href="#/">Tất cả chuyên đề</a></p><h1>${esc(c.ten)}</h1><p class="mo">${esc(c.mo)}</p>
       <div class="hai-cot"><div class="khung kien-thuc">
         <section><h2>Kiến thức cần nhớ</h2><ul>${c.nho.map((x) => `<li>${hienChu(x).replace(/<\/?p>/g, '')}</li>`).join('')}</ul></section>
-        <section><h2>Các dạng thường gặp</h2><dl>${c.dang.map(([ten, cach, vd, giai], i) => `<dt>Dạng ${i + 1}. ${esc(ten)}</dt><dd>${hienChu(cach)}
-          <details class="vi-du"><summary><b>Ví dụ.</b> ${hienChu(vd).replace(/<\/?p>/g, '')} <span class="xem">Xem lời giải</span><span class="an">Ẩn lời giải</span></summary><div class="chu">${hienChu(giai)}</div></details></dd>`).join('')}</dl></section>
-        <section class="nhac"><h2>Chỗ hay sai</h2><ul>${c.sai.map((x) => `<li>${hienChu(x).replace(/<\/?p>/g, '')}</li>`).join('')}</ul></section></div>
+        <section><h2>Các dạng thường gặp</h2>${cacDang(c.dang, 1)}</section>
+        ${c.kho ? `<section><h2>Dạng vận dụng, vận dụng cao</h2>${cacDang(c.kho, c.dang.length + 1)}</section>` : ''}
+        <section class="nhac"><h2>Chỗ hay sai</h2><ul>${c.sai.map((x) => `<li>${hienChu(x).replace(/<\/?p>/g, '')}</li>`).join('')}</ul></section>
+        <p class="nguon-cau">Cách làm, ví dụ và lời giải trên trang này là tự soạn. Tham khảo cách chia dạng: danh mục chuyên đề của <a href="https://www.toannbv.vn/" target="_blank" rel="noopener">toannbv.vn</a>${c.kho ? ', phần giới thiệu bộ <a href="https://www.toannbv.vn/2026/12/ebook-on-toan-kho-vd-vdc.html" target="_blank" rel="noopener">Ebook Ôn Toán Khó</a>' : ''} và đề thi tốt nghiệp THPT năm 2025, 2026.</p></div>
       <aside><div class="khung"><h2>Trong đề thi thật</h2><p style="margin-top:.5em">Mã đề 0101 năm 2025: <b>${c.so25} câu</b><br>Mã đề 0103 năm 2026: <b>${c.so26} câu</b></p><p class="nho">Mỗi đề có 22 câu. Mỗi câu được xếp vào một chuyên đề chính.</p>
         <a class="nut" href="#/luyen/${c.id}">Luyện nhanh 10 câu</a></div><div id="de-cd"></div></aside></div>`;
     try {
@@ -161,7 +167,7 @@
   function dongDe(d) {
     const cu = lichSu().filter((b) => b.idDe === d.id), tot = cu.length ? Math.max(...cu.map((b) => b.diem)) : null;
     const dangLam = Kho.lay('bai:' + d.id);
-    return `<li><div class="than"><a class="ten" href="#/lam/${esc(d.id)}">${esc(d.ten)}</a><p class="nho">${d.soCau.reduce((a, b) => a + b, 0)} câu, ${d.thoiGian} phút${d.nguon ? '. ' + esc(d.nguon) : ''}</p></div>
+    return `<li><div class="than"><a class="ten" href="#/lam/${esc(d.id)}">${esc(d.ten)}</a><p class="nho">${d.soCau.reduce((a, b) => a + b, 0)} câu, ${d.thoiGian} phút</p>${dongNguon(d.nguon)}</div>
       ${tot !== null ? `<span class="nhan tot">Cao nhất ${so(tot)} điểm</span>` : ''}<a class="nut phu gon" href="#/lam/${esc(d.id)}">${dangLam ? 'Làm tiếp' : cu.length ? 'Làm lại' : 'Làm bài'}</a></li>`;
   }
   async function trangDe(loai) {
@@ -188,7 +194,7 @@
   }
   function theCau(p, c, i) {
     const o = oTraLoi(p, c, i, 'c');
-    return `<article class="cau" id="${p.loai}-${i}"><h3>Câu ${i + 1}</h3><div class="chu">${hienChu(c.de)}</div>${p.loai === 'TN' ? `<fieldset class="pas" aria-label="Chọn phương án câu ${i + 1}">${o}</fieldset>` : p.loai === 'DS' ? `<fieldset class="ds" aria-label="Chọn đúng sai câu ${i + 1}">${o}</fieldset>` : `<label class="tl">Đáp số ${o}</label>`}</article>`;
+    return `<article class="cau" id="${p.loai}-${i}"><h3>Câu ${i + 1}</h3><div class="chu">${hienChu(c.de)}</div>${p.loai === 'TN' ? `<fieldset class="pas" aria-label="Chọn phương án câu ${i + 1}">${o}</fieldset>` : p.loai === 'DS' ? `<fieldset class="ds" aria-label="Chọn đúng sai câu ${i + 1}">${o}</fieldset>` : `<label class="tl">Đáp số ${o}</label>`}${dongNguon(c.nguon)}</article>`;
   }
   function phieuTraLoi(de) {
     return de.phan.map((p) => `<h3>${TEN_PHAN[p.loai].split('.')[0]}</h3><div class="luoi">${p.cau.map((c, i) => {
@@ -208,7 +214,7 @@
     else de = chuyenDe ? await goi('layLuyen', { chuyenDe, so: 10 }) : await goi('layDe', { id });
     if (chuyenDe) de.ten = 'Luyện nhanh: ' + tenCD(chuyenDe);
     const ma = de.phan.flatMap((p) => p.cau.map((c) => c.ma));
-    main.innerHTML = `<div style="max-width:620px"><p class="nho"><a href="#/de">Danh sách đề</a></p><h1>${esc(de.ten)}</h1>${de.nguon ? `<p class="mo">${esc(de.nguon)}</p>` : ''}
+    main.innerHTML = `<div style="max-width:620px"><p class="nho"><a href="#/de">Danh sách đề</a></p><h1>${esc(de.ten)}</h1>${dongNguon(de.nguon)}
       <form class="khung" id="vao" style="margin-top:20px"><p>${ma.length} câu, làm trong <b>${de.thoiGian} phút</b>. Phần trả lời ngắn chỉ ghi số, ví dụ 12 hoặc -7,5.</p>
       <label class="o-nhap">Họ và tên<input type="text" name="ten" required maxlength="60" autocomplete="name" value="${esc(Kho.lay('ho-ten', ''))}"></label>
       <div class="hang" style="margin-top:18px"><button class="nut">${bai ? `Làm tiếp, còn ${phutGiay(Math.max(0, de.thoiGian * 60 - bai.giay))}` : 'Bắt đầu làm bài'}</button>${bai ? '<button type="button" class="nut nhe" id="lam-lai">Làm lại từ đầu</button>' : ''}</div></form></div>`;
@@ -226,7 +232,7 @@
 
   function lamBai(id, de, bai, dsMa) {
     const khoa = 'bai:' + id, coTrang = de.trang.length > 0;
-    main.innerHTML = `<h1 style="font-size:1.35rem;margin-bottom:16px">${esc(de.ten)}</h1><div class="lam co-thanh"><div>${coTrang
+    main.innerHTML = `<h1 style="font-size:1.35rem">${esc(de.ten)}</h1>${dongNguon(de.nguon)}<div class="lam co-thanh" style="margin-top:16px"><div>${coTrang
       ? de.trang.map((t, i) => `<img class="trang-de" data-anh="${esc(t)}" alt="Trang ${i + 1} của đề">`).join('')
       : de.phan.map((p) => `<h2 class="dau-phan">${TEN_PHAN[p.loai]}</h2>${p.cau.map((c, i) => theCau(p, c, i)).join('')}`).join('')}</div>
       <aside class="phieu ph" id="phieu" aria-label="Phiếu trả lời"><div class="dong-ho"><span class="nho">Còn lại</span><b data-dong-ho></b></div>${phieuTraLoi(de)}<button class="nut" data-nop>Nộp bài</button></aside></div>
@@ -308,7 +314,7 @@
     else if (c.loai === 'DS') than = `<div class="ds">${[0, 1, 2, 3].map((j) => `<div><div class="chu">${coTrang ? `<p>Ý ${'abcd'[j]}</p>` : hienChu(`${'abcd'[j]}) ${q.y[j]}`)}</div><div class="kq ${c.y[j] ? 'd' : 's'}">${c.y[j] ? '✓' : '✗'} Bạn chọn ${/[ĐS]/.test(c.tl[j] || '') ? c.tl[j] : 'trống'}${q.dap && !c.y[j] ? `, đáp án ${q.dap[j]}` : ''}</div></div>`).join('')}</div>`;
     else than = `<p class="dap-so">Bạn trả lời: <b>${esc(c.tl) || 'trống'}</b>${q.dap ? `. Đáp án: <b>${esc(q.dap)}</b>` : ''}</p>`;
     const muc = q ? [['Tư duy', q.td], ['Lời giải', q.giai], ['Cách làm khác', q.khac], ['Lưu ý', q.luuy]].filter((x) => x[1]) : [];
-    return `<article class="cau kq-${lop}" data-kq="${lop}"><h3>Câu ${i + 1} ${kq}<span class="nhan">${esc(tenCD(c.cd))}</span></h3>${q && !coTrang ? `<div class="chu">${hienChu(q.de)}</div>` : ''}${than}
+    return `<article class="cau kq-${lop}" data-kq="${lop}"><h3>Câu ${i + 1} ${kq}<span class="nhan">${esc(tenCD(c.cd))}</span></h3>${q && !coTrang ? `<div class="chu">${hienChu(q.de)}</div>` : ''}${than}${q ? dongNguon(q.nguon) : ''}
       ${muc.length ? `<details class="giai" ${dungHet ? '' : 'open'}><summary>Hướng dẫn giải</summary>${muc.map(([t, x]) => `<h4>${t}</h4><div class="chu">${hienChu(x)}</div>`).join('')}</details>` : ''}</article>`;
   }
   async function trangBai(ma) {
@@ -318,7 +324,7 @@
     const cd = {};
     k.cau.forEach((c) => { const t = cd[c.cd] = cd[c.cd] || [0, 0]; t[0] += c.d; t[1] += c.m; });
     const yeu = Object.entries(cd).filter(([id, [d, m]]) => d < m && CD.some((x) => x.id === id)).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 3);
-    main.innerHTML = `<div class="phieu diem"><div><span class="nho">Điểm</span><div class="so-to">${so(k.diem)}</div>${Math.abs(k.cau.reduce((s, c) => s + c.m, 0) - 10) > 1e-6 ? '<span class="nho">đã quy về thang 10</span>' : ''}</div><div><h1 style="font-size:1.35rem;margin-bottom:8px">${esc(k.tenDe)}</h1><dl><dt>Họ tên</dt><dd>${esc(k.hoTen)}</dd><dt>Nộp lúc</dt><dd>${ngay(k.luc)}</dd><dt>Thời gian làm</dt><dd>${phutGiay(k.giay)}</dd><dt>Câu đúng trọn vẹn</dt><dd>${k.dung[0]} trên ${k.dung[1]}</dd>${phan.map(([l, c]) => `<dt>${TEN_PHAN[l].split('.')[0]}</dt><dd>${so(c.reduce((s, x) => s + x.d, 0))} trên ${so(c.reduce((s, x) => s + x.m, 0))} điểm</dd>`).join('')}</dl></div></div>
+    main.innerHTML = `<div class="phieu diem"><div><span class="nho">Điểm</span><div class="so-to">${so(k.diem)}</div>${Math.abs(k.cau.reduce((s, c) => s + c.m, 0) - 10) > 1e-6 ? '<span class="nho">đã quy về thang 10</span>' : ''}</div><div><h1 style="font-size:1.35rem;margin-bottom:8px">${esc(k.tenDe)}</h1>${dongNguon(k.nguon)}<dl><dt>Họ tên</dt><dd>${esc(k.hoTen)}</dd><dt>Nộp lúc</dt><dd>${ngay(k.luc)}</dd><dt>Thời gian làm</dt><dd>${phutGiay(k.giay)}</dd><dt>Câu đúng trọn vẹn</dt><dd>${k.dung[0]} trên ${k.dung[1]}</dd>${phan.map(([l, c]) => `<dt>${TEN_PHAN[l].split('.')[0]}</dt><dd>${so(c.reduce((s, x) => s + x.d, 0))} trên ${so(c.reduce((s, x) => s + x.m, 0))} điểm</dd>`).join('')}</dl></div></div>
       ${yeu.length ? `<div class="khung" style="margin-bottom:22px"><h2>Nên ôn lại</h2><p class="hang" style="margin:.7em 0 0">${yeu.map(([id]) => `<a class="nut phu gon" href="#/chuyen-de/${id}">${esc(tenCD(id))}</a>`).join('')}</p></div>` : ''}
       <div class="loc" style="margin-bottom:14px"><button aria-pressed="true" data-loc="">Tất cả các câu</button><button aria-pressed="false" data-loc="sai">Chỉ câu chưa đúng</button></div>
       ${coTrang ? `<details class="khung" style="margin-bottom:14px"><summary>Xem lại đề</summary>${k.trang.map((t, i) => `<img class="trang-de" data-anh="${esc(t)}" alt="Trang ${i + 1} của đề">`).join('')}</details>` : ''}

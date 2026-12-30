@@ -58,6 +58,26 @@ bai('hình lưu và đọc lại nguyên vẹn, xoá đề thì xoá hình', () 
 });
 bai('sửa đề ngắn hơn không để sót dữ liệu cũ', () => { const x = goi('gvXemDe', { ve, id: d0.id }); goi('gvLuuDe', { ve, de: { ...x, phan: [x.phan[0]] } }); assert.strictEqual(goi('gvXemDe', { ve, id: d0.id }).phan.length, 1); goi('gvLuuDe', { ve, de: x }); assert.strictEqual(goi('gvXemDe', { ve, id: d0.id }).phan.length, 3); });
 bai('sai mật khẩu 5 lần thì khoá tạm', () => { for (let i = 0; i < 5; i++) assert.throws(() => goi('dangNhap', { matKhau: 'sai' }), /chưa đúng/); assert.throws(() => goi('dangNhap', { matKhau: 'mat-khau-thu' }), /quá nhiều lần/); });
+bai('nguồn: nguyên văn ghi "Nguồn", đổi số liệu ghi "Tham khảo", luyện nhanh ghi lấy từ câu nào', () => {
+  const cau = (dau, i) => `Câu ${i}.\nChuyên đề: thu-nguon\n${dau}Đề bài ${i}\nĐáp án: ${i}\n`;
+  const doc = (dauDe, c) => { const { de: d, loi } = P.docDe(`Tên đề: Đề N\n${dauDe}Thời gian: 10\n\nPHẦN III\n\n` + c.map((x, i) => cau(x, i + 1)).join('\n')); assert.deepStrictEqual(loi, []); return d; };
+  const a = doc('Nguồn: Đề thi thử Sở A 2027, mã 101\n', ['Nguồn: Đề Sở B, câu 9 phần I\n', 'Tham khảo: câu 5 phần I, đề Sở C\n', '']);
+  assert.strictEqual(a.nguon, 'Đề thi thử Sở A 2027, mã 101');
+  assert.deepStrictEqual(a.phan[0].cau.map((c) => c.nguon), ['Đề Sở B, câu 9 phần I', 'Tham khảo câu 5 phần I, đề Sở C', undefined]);
+  assert.deepStrictEqual(a.phan[0].cau.map((c) => c.de), ['Đề bài 1', 'Đề bài 2', 'Đề bài 3']);
+  assert.deepStrictEqual(P.docDe(P.vietDe(a)).de, a);
+  const t = doc('Tham khảo: đề Sở D\n', ['']), s = doc('Nguồn: Tự soạn\n', ['']);
+  assert.strictEqual(t.nguon, 'Tham khảo đề Sở D'); assert.deepStrictEqual(P.docDe(P.vietDe(t)).de, t);
+  const ida = goi('gvLuuDe', { ve, de: a }).id, ids = goi('gvLuuDe', { ve, de: s }).id;
+  assert.deepStrictEqual(goi('layDe', { id: ida }).phan[0].cau.map((c) => c.nguon), ['Đề Sở B, câu 9 phần I', 'Tham khảo câu 5 phần I, đề Sở C', undefined]);
+  const l = goi('layLuyen', { chuyenDe: 'thu-nguon', so: 10 }), ds = l.phan.flatMap((p) => p.cau), theo = Object.fromEntries(ds.map((c) => [c.ma, c.nguon]));
+  const mong = { [ida + '|TL|0']: 'Đề Sở B, câu 9 phần I', [ida + '|TL|1']: 'Tham khảo câu 5 phần I, đề Sở C', [ida + '|TL|2']: 'Đề thi thử Sở A 2027, mã 101, câu 3 phần III', [ids + '|TL|0']: 'Tự soạn (Đề N, câu 1 phần III)' };
+  assert.deepStrictEqual(theo, mong);
+  const kq = goi('nopBai', { maBai: ma(), hoTen: 'A', idDe: 'luyen:thu-nguon', tenDe: 'Luyện', dsMa: ds.map((c) => c.ma), traLoi: {} });
+  assert.deepStrictEqual(Object.fromEntries(kq.cau.map((c) => [c.ma, c.cau.nguon])), mong);
+  assert.strictEqual(nop(Object.assign(a, { id: ida }), {}).nguon, a.nguon);
+  goi('gvXoaDe', { ve, id: ida }); goi('gvXoaDe', { ve, id: ids });
+});
 bai('chuyên đề: mỗi dạng đủ tên, cách làm, ví dụ, lời giải; công thức nào cũng đọc được', () => {
   const w = {}; new Function('window', fs.readFileSync(path.join(goc, 'js/chuyen-de.js'), 'utf8'))(w);
   const katex = require('../thu-vien/katex/katex.min.js'), cd = w.CHUYEN_DE;
@@ -65,8 +85,8 @@ bai('chuyên đề: mỗi dạng đủ tên, cách làm, ví dụ, lời giải;
   assert.strictEqual(new Set(cd.map((c) => c.id)).size, cd.length);
   for (const nam of ['so25', 'so26']) assert.strictEqual(cd.reduce((t, c) => t + c[nam], 0), 22);
   for (const c of cd) {
-    for (const d of c.dang) assert(d.length === 4 && d.every((x) => typeof x === 'string' && x.trim()), `${c.id}: dạng "${d[0]}" thiếu phần`);
-    for (const x of [...c.nho, ...c.sai, ...c.dang.flat()]) {
+    for (const d of [...c.dang, ...(c.kho || [])]) assert(d.length === 4 && d.every((x) => typeof x === 'string' && x.trim()), `${c.id}: dạng "${d[0]}" thiếu phần`);
+    for (const x of [...c.nho, ...c.sai, ...c.dang.flat(), ...(c.kho || []).flat()]) {
       const khuc = x.split('$'); assert(khuc.length % 2, `${c.id}: thiếu một dấu $ trong "${x.slice(0, 60)}"`);
       for (const t of khuc.filter((_, i) => i % 2)) {
         try { katex.renderToString(t, { throwOnError: true, strict: false, macros: { '\\vt': '\\overrightarrow{#1}' } }); }

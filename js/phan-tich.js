@@ -3,8 +3,11 @@
 (function (goc) {
   'use strict';
   const KHOA = { 'tư duy': 'td', 'lời giải': 'giai', 'hướng dẫn giải': 'giai', 'cách khác': 'khac', 'lưu ý': 'luuy' };
-  const KHOA_DE = { 'tên đề': 'ten', 'loại': 'loai', 'chuyên đề': 'chuyenDe', 'thời gian': 'thoiGian', 'nguồn': 'nguon', 'cho xem lời giải': 'xemGiai', 'hiện đề': 'hien' };
+  const KHOA_DE = { 'tên đề': 'ten', 'loại': 'loai', 'chuyên đề': 'chuyenDe', 'thời gian': 'thoiGian', 'nguồn': 'nguon', 'tham khảo': 'nguon', 'cho xem lời giải': 'xemGiai', 'hiện đề': 'hien' };
   const LOAI = ['TN', 'DS', 'TL'];
+  /* Câu lấy nguyên văn viết "Nguồn: …", câu đã đổi số liệu viết "Tham khảo: …". Trong dữ liệu, loại sau mở đầu bằng chữ "Tham khảo". */
+  const docNguon = (nhan, v) => (/^tham/i.test(nhan.trim()) && v.trim() && !/^tham khảo/i.test(v.trim()) ? 'Tham khảo ' + v.trim() : v.trim());
+  const vietNguon = (s) => (/^tham khảo\s/i.test(s) ? 'Tham khảo: ' + s.replace(/^tham khảo\s+/i, '') : 'Nguồn: ' + s);
   const LA_MA = { I: 0, II: 1, III: 2 };
 
   const chuanHoaDS = (s) => s.normalize('NFC').replace(/[a-d]\s*[).:]/g, ' ').toUpperCase()
@@ -33,6 +36,7 @@
           const k = KHOA_DE[m[1].trim().toLowerCase()], v = m[2].trim();
           if (k === 'thoiGian') de[k] = parseInt(v, 10) || 90;
           else if (k === 'xemGiai' || k === 'hien') de[k] = !/^(không|ko|sai|0)/i.test(v);
+          else if (k === 'nguon') de[k] = docNguon(m[1], v);
           else if (k === 'loai') de[k] = /chuy|dạng/i.test(v) ? 'chuyen-de' : 'tong-hop';
           else de[k] = v;
         } else if (/^Câu\s+\d+/i.test(dong)) loi.push('Thiếu dòng "PHẦN I", "PHẦN II" hoặc "PHẦN III" trước câu đầu tiên.');
@@ -47,9 +51,10 @@
         continue;
       }
       if (!cau) continue;
-      if ((m = dong.match(/^(Chuyên đề|Đáp án|Tư duy|Lời giải|Hướng dẫn giải|Cách khác|Lưu ý)\s*:\s*(.*)$/i))) {
+      if ((m = dong.match(/^(Chuyên đề|Nguồn|Tham khảo|Đáp án|Tư duy|Lời giải|Hướng dẫn giải|Cách khác|Lưu ý)\s*:\s*(.*)$/i))) {
         const k = m[1].toLowerCase();
         if (k === 'chuyên đề') cau.cd = m[2].trim();
+        else if (KHOA_DE[k] === 'nguon') { if (m[2].trim()) cau.nguon = docNguon(k, m[2]); }
         else if (k === 'đáp án') { cau.dap = m[2].trim(); o = null; }
         else ghi(cau, KHOA[k], m[2]);
         continue;
@@ -112,7 +117,7 @@
     const d = [`Tên đề: ${de.ten}`, `Loại: ${de.loai}`];
     if (de.chuyenDe) d.push(`Chuyên đề: ${de.chuyenDe}`);
     d.push(`Thời gian: ${de.thoiGian}`);
-    if (de.nguon) d.push(`Nguồn: ${de.nguon}`);
+    if (de.nguon) d.push(vietNguon(de.nguon));
     if (de.xemGiai === false) d.push('Cho xem lời giải: không');
     if (de.hien === false) d.push('Hiện đề: không');
     for (const p of de.phan) {
@@ -120,6 +125,7 @@
       p.cau.forEach((c, i) => {
         d.push('', `Câu ${i + 1}.`);
         if (c.cd && c.cd !== de.chuyenDe) d.push('Chuyên đề: ' + c.cd);
+        if (c.nguon) d.push(vietNguon(c.nguon));
         d.push(c.de);
         (c.pa || []).forEach((x, j) => d.push(`${'ABCD'[j]}. ${x}`));
         (c.y || []).forEach((x, j) => d.push(`${'abcd'[j]}) ${x}`));

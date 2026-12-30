@@ -34,6 +34,7 @@ nav a:hover{color:var(--muc);background:var(--nen)}
 nav a[aria-current]{color:var(--hong);background:var(--hong-nhat)}
 main{max-width:var(--cot);margin:0 auto;padding:28px 16px 80px;min-height:70vh}
 .nho{color:var(--phu);font-size:.9rem}
+.nguon-cau{color:var(--phu);font-size:.84rem;line-height:1.5;margin:10px 0 0;overflow-wrap:anywhere}.nguon-cau a{color:inherit}
 .mo{color:var(--phu);max-width:62ch;margin:.5em 0 1.2em}
 .hang{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .day{margin-top:32px}

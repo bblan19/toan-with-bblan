@@ -1,6 +1,6 @@
 # Toán with bblan
 
-Web ôn thi tốt nghiệp THPT môn Toán: 13 chuyên đề với 83 dạng bài, đề luyện theo dạng, đề tổng hợp. Học sinh nộp bài là có điểm và lời giải. Giáo viên xem được học sinh sai câu nào, yếu dạng nào, và tự thêm đề ngay trên web.
+Web ôn thi tốt nghiệp THPT môn Toán: 13 chuyên đề với 119 dạng bài (36 dạng vận dụng, vận dụng cao), đề luyện theo dạng, đề tổng hợp. Học sinh nộp bài là có điểm và lời giải. Giáo viên xem được học sinh sai câu nào, yếu dạng nào, và tự thêm đề ngay trên web.
 
 - **Trang web** (thư mục này) chạy trên GitHub Pages.
 - **Back end** (`backend/Code.gs`) chạy trên Google Apps Script, lưu đề và kết quả vào một Google Sheet của bạn.
@@ -59,13 +59,24 @@ Vào trang web, mục **Giáo viên → Tải đề lên → Chọn tệp**, ch�
 
 Xem tệp mẫu `de-mau/de-mau.txt`.
 
-- Đầu tệp ghi `Tên đề:`, `Loại:` (`tong-hop` hoặc `chuyen-de`), `Thời gian:`. Có thể thêm `Chuyên đề:` và `Nguồn:`.
+- Đầu tệp ghi `Tên đề:`, `Loại:` (`tong-hop` hoặc `chuyen-de`), `Thời gian:`. Có thể thêm `Chuyên đề:` và dòng nguồn của cả đề.
 - Ba phần mở đầu bằng `PHẦN I`, `PHẦN II`, `PHẦN III`. Mỗi câu mở đầu bằng `Câu 1.`
 - Công thức đặt giữa hai dấu `$`, viết theo LaTeX. Số thập phân trong công thức viết `0{,}5`. Vectơ có thể viết gọn `\vt{AB}`.
 - Đáp án: phần I một chữ `B`, phần II bốn chữ `ĐSSĐ`, phần III một số `-7,5`.
 - Sau đáp án có thể thêm `Tư duy:`, `Lời giải:`, `Cách khác:`, `Lưu ý:`.
 - Bảng: mỗi hàng một dòng, các ô cách nhau bằng dấu `|`, đầu và cuối dòng cũng có dấu `|`.
+- Nguồn của từng câu ghi trên một dòng riêng, ngay dưới dòng `Câu 1.` (xem mục Ghi nguồn).
 - Dòng `Chuyên đề:` dưới mỗi câu cho biết câu thuộc dạng nào. Mã các chuyên đề: `ham-so`, `toi-uu`, `nguyen-ham`, `vecto`, `oxyz`, `xac-suat-dk`, `thong-ke`, `mu-log`, `luong-giac`, `day-so`, `hinh-khong-gian`, `dem-xac-suat`, `bpt-he`.
+
+## Ghi nguồn
+
+| Câu hỏi | Dòng cần viết | Web hiện |
+| --- | --- | --- |
+| Lấy nguyên văn | `Nguồn: Đề thi thử Sở A năm 2027, mã 101, câu 5 phần I` | Nguồn: Đề thi thử Sở A năm 2027… |
+| Đã đổi số liệu | `Tham khảo: câu 5 phần I, đề thi thử Sở A năm 2027, mã 101` | Tham khảo câu 5 phần I… |
+| Tự viết | `Nguồn: Tự soạn` | Tự soạn |
+
+Viết ở đầu tệp thì áp dụng cho cả đề. Viết dưới dòng `Câu 1.` thì áp dụng cho riêng câu đó. Phần Luyện nhanh trộn câu của nhiều đề, nên câu nào chưa ghi nguồn riêng sẽ dùng nguồn của cả đề kèm số câu. Dán địa chỉ trang web vào dòng nguồn thì web tự làm thành liên kết.
 
 ## Cách chấm
 
@@ -84,6 +95,7 @@ Phần I mỗi câu 0,25 điểm. Phần II mỗi câu đúng 1, 2, 3, 4 ý đư
 ```
 index.html, css/, js/     trang web, không cần bước biên dịch
 js/chuyen-de.js           nội dung 13 chuyên đề; mỗi dạng gồm tên, cách làm, ví dụ, lời giải
+                          (`dang` là dạng thường gặp, `kho` là dạng vận dụng, vận dụng cao)
 js/phan-tich.js           bộ đọc đề viết bằng chữ
 hinh/                     hình vẽ của các đề ban đầu
 logo/                     logo, ảnh đại diện, biểu tượng (SVG và PNG)
@@ -106,4 +118,4 @@ node kiem-thu/may-chu.js
 
 ## Nguồn tham khảo
 
-Cách chia dạng bài có đối chiếu với danh mục chuyên đề đăng công khai trên [Nguyễn Bảo Vương Blog](https://www.toannbv.vn/) và với đề thi tốt nghiệp THPT môn Toán năm 2025, 2026. Phần cách làm, ví dụ và lời giải trong mục Chuyên đề được soạn riêng cho web này.
+Cách chia dạng bài có đối chiếu với danh mục chuyên đề đăng công khai trên [Nguyễn Bảo Vương Blog](https://www.toannbv.vn/), với sáu mảng nêu trong phần giới thiệu bộ [Ebook Ôn Toán Khó](https://www.toannbv.vn/2026/12/ebook-on-toan-kho-vd-vdc.html) và với đề thi tốt nghiệp THPT môn Toán năm 2025, 2026. Phần cách làm, ví dụ và lời giải trong mục Chuyên đề được soạn riêng cho web này.

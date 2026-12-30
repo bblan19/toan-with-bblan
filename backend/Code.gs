@@ -139,7 +139,16 @@ function giauDapAn_(c, ma) {
   const o = { ma, de: c.de, cd: c.cd };
   if (c.pa) o.pa = c.pa;
   if (c.y) o.y = c.y;
+  if (c.nguon) o.nguon = c.nguon;
   return o;
+}
+
+/* Lượt luyện nhanh trộn câu của nhiều đề, nên câu nào cũng ghi lấy từ đâu.
+   Câu chưa ghi nguồn riêng thì dùng nguồn của cả đề, kèm số câu để tra lại được. */
+function nguonLuyen_(d, loai, i, c) {
+  if (c.nguon) return c.nguon;
+  const cho = `câu ${i + 1} phần ${{ TN: 'I', DS: 'II', TL: 'III' }[loai]}`;
+  return /^(tự soạn|tham khảo)/i.test(d.nguon) ? `${d.nguon} (${d.ten}, ${cho})` : `${d.nguon || d.ten}, ${cho}`;
 }
 
 function layDe(yc) {
@@ -159,7 +168,7 @@ function layLuyen(yc) {
     if (!d.hien || !d.xemGiai) return;
     const de = JSON.parse(noi_(r.slice(COT_DE.length)));
     if (de.trang && de.trang.length) return;
-    de.phan.forEach((p) => p.cau.forEach((c, i) => { if (c.cd === cd) kho.push({ loai: p.loai, cau: giauDapAn_(c, [d.id, p.loai, i].join('|')) }); }));
+    de.phan.forEach((p) => p.cau.forEach((c, i) => { if (c.cd === cd) kho.push({ loai: p.loai, cau: Object.assign(giauDapAn_(c, [d.id, p.loai, i].join('|')), { nguon: nguonLuyen_(d, p.loai, i, c) }) }); }));
   });
   if (!kho.length) throw loi_('Chuyên đề này chưa có câu nào để luyện.');
   for (let i = kho.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const t = kho[i]; kho[i] = kho[j]; kho[j] = t; }
@@ -230,8 +239,8 @@ function xemBai(yc) {
   const b = bang_('KetQua', COT_KET_QUA), h = timHang_(b, yc.ma);
   if (!h) throw loi_('Không tìm thấy bài làm này.');
   const kq = dongKetQua_(b.getRange(h, 1, 1, COT_KET_QUA.length).getValues()[0]);
-  const gv = laGiaoVien_(yc.ve), kho = {};
-  kq.trang = [];
+  const gv = laGiaoVien_(yc.ve), kho = {}, luyen = /^luyen:/.test(kq.idDe);
+  kq.trang = []; kq.nguon = '';
   kq.cau = kq.chiTiet.map((x) => {
     const t = x.ma.split('|');
     if (!(t[0] in kho)) { try { kho[t[0]] = docDe_(t[0], true); } catch (e) { kho[t[0]] = null; } }
@@ -239,6 +248,7 @@ function xemBai(yc) {
     const o = { loai: t[1], ma: x.ma, cd: x.cd, tl: x.tl, d: x.d, m: x.m, y: x.y };
     if (!c) return o;
     o.cau = giauDapAn_(c, x.ma);
+    if (luyen) o.cau.nguon = nguonLuyen_(d, t[1], Number(t[2]), c); else kq.nguon = d.nguon;
     if (d.xemGiai || gv) ['dap', 'td', 'giai', 'khac', 'luuy'].forEach((k) => { if (c[k]) o.cau[k] = c[k]; });
     if (d.trang && !kq.trang.length) kq.trang = d.trang;
     return o;
@@ -286,6 +296,8 @@ function gvLuuDe(yc) {
       if (p.loai === 'TN') o.pa = (c.pa || []).map(chu);
       if (p.loai === 'DS') o.y = (c.y || []).map(chu);
       ['td', 'giai', 'khac', 'luuy'].forEach((k) => { if (c[k]) o[k] = chu(c[k]); });
+      const nguon = sach_(c.nguon, 300);
+      if (nguon) o.nguon = nguon;
       return o;
     }) };
   });

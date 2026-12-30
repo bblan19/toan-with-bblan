@@ -116,7 +116,7 @@
     <label class="o-nhap">Loại<select name="loai"><option value="tong-hop">Đề tổng hợp</option><option value="chuyen-de" ${d.loai === 'chuyen-de' ? 'selected' : ''}>Đề theo dạng</option></select></label>
     <label class="o-nhap">Chuyên đề của cả đề<select name="chuyenDe">${chonCD(d.chuyenDe, 'Nhiều chuyên đề')}</select></label>
     <label class="o-nhap">Thời gian (phút)<input type="number" name="thoiGian" min="1" max="300" value="${d.thoiGian}"></label>
-    <label class="o-nhap">Nguồn (có thể bỏ trống)<input type="text" name="nguon" maxlength="200" value="${esc(d.nguon)}"></label></div>`;
+    <label class="o-nhap">Nguồn của cả đề<input type="text" name="nguon" maxlength="200" placeholder="Đề thi thử Sở A năm 2027, mã 101" value="${esc(d.nguon)}"></label></div>`;
   const docTruong = (f) => ({ ten: f.ten.value.trim(), loai: f.loai.value, chuyenDe: f.chuyenDe.value, thoiGian: Number(f.thoiGian.value) || 90, nguon: f.nguon.value.trim() });
   const hopLoi = (loi) => loi.length ? `<div class="bao-loi"><b>Cần sửa ${loi.length} chỗ trước khi đăng</b><ul>${loi.slice(0, 12).map((x) => `<li>${esc(x)}</li>`).join('')}${loi.length > 12 ? `<li>và ${loi.length - 12} chỗ khác</li>` : ''}</ul></div>` : '';
 
@@ -124,6 +124,7 @@
 
 Câu 1.
 Chuyên đề: ham-so
+Nguồn: Tự soạn
 Hàm số $y=x^3-3x$ đạt cực đại tại
 A. $x=1$
 B. $x=-1$
@@ -167,6 +168,7 @@ Lời giải: $x^2\\Big|_0^3=9$.
       <form id="soan">${truong(goc)}<div class="soan" style="margin-top:18px"><div>
         <div class="hang" style="margin-bottom:8px"><label class="nut nhe gon">Chèn hình<input type="file" accept="image/*" id="chen" hidden></label>${id ? '' : '<button type="button" class="nut nhe gon" id="mau">Điền đề mẫu</button>'}</div>
         <textarea id="nguon" rows="26" spellcheck="false" aria-label="Nội dung đề" placeholder="PHẦN I&#10;&#10;Câu 1.&#10;Đề bài…&#10;A. …&#10;B. …&#10;C. …&#10;D. …&#10;Đáp án: B&#10;Lời giải: …">${esc(chu)}</textarea>
+        <details style="margin-top:8px"><summary>Ghi nguồn cho từng câu</summary><p class="nho">Thêm một dòng ngay dưới dòng <code>Câu 1.</code></p><p class="nho">Lấy nguyên văn: <code>Nguồn: Đề thi thử Sở A năm 2027, mã 101, câu 5 phần I</code><br>Đã đổi số liệu: <code>Tham khảo: câu 5 phần I, đề thi thử Sở A năm 2027, mã 101</code><br>Tự viết: <code>Nguồn: Tự soạn</code></p></details>
         <details style="margin-top:8px"><summary>Mã các chuyên đề</summary><p class="nho">Thêm dòng <code>Chuyên đề: mã</code> dưới mỗi câu để biết học sinh yếu dạng nào.</p><p class="nho">${CD.map((c) => `<code>${c.id}</code> ${esc(c.ten)}`).join('<br>')}</p></details></div>
         <div><div id="loi"></div><div class="xem-truoc" id="xem"></div></div></div>
       <div class="hang" style="margin-top:16px"><button class="nut" id="dang">${id ? 'Lưu thay đổi' : 'Đăng đề'}</button></div></form>`;
