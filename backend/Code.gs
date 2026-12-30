@@ -249,7 +249,7 @@ function xemBai(yc) {
     if (!c) return o;
     o.cau = giauDapAn_(c, x.ma);
     if (luyen) o.cau.nguon = nguonLuyen_(d, t[1], Number(t[2]), c); else kq.nguon = d.nguon;
-    if (d.xemGiai || gv) ['dap', 'td', 'giai', 'khac', 'luuy'].forEach((k) => { if (c[k]) o.cau[k] = c[k]; });
+    if (d.xemGiai || gv) ['dap', 'dang', 'td', 'giai', 'khac', 'luuy'].forEach((k) => { if (c[k]) o.cau[k] = c[k]; });
     if (d.trang && !kq.trang.length) kq.trang = d.trang;
     return o;
   });
@@ -298,6 +298,8 @@ function gvLuuDe(yc) {
       ['td', 'giai', 'khac', 'luuy'].forEach((k) => { if (c[k]) o[k] = chu(c[k]); });
       const nguon = sach_(c.nguon, 300);
       if (nguon) o.nguon = nguon;
+      const dang = sach_(c.dang, 150);
+      if (dang) o.dang = dang;
       return o;
     }) };
   });

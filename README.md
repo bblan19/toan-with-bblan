@@ -67,6 +67,8 @@ Xem tệp mẫu `de-mau/de-mau.txt`.
 - Bảng: mỗi hàng một dòng, các ô cách nhau bằng dấu `|`, đầu và cuối dòng cũng có dấu `|`.
 - Nguồn của từng câu ghi trên một dòng riêng, ngay dưới dòng `Câu 1.` (xem mục Ghi nguồn).
 - Dòng `Chuyên đề:` dưới mỗi câu cho biết câu thuộc dạng nào. Mã các chuyên đề: `ham-so`, `toi-uu`, `nguyen-ham`, `vecto`, `oxyz`, `xac-suat-dk`, `thong-ke`, `mu-log`, `luong-giac`, `day-so`, `hinh-khong-gian`, `dem-xac-suat`, `bpt-he`.
+- Dòng `Dạng:` dưới mỗi câu (không bắt buộc) ghi tên dạng bài. Học sinh chỉ thấy dòng này sau khi nộp bài.
+- Lời giải nên viết mỗi bước một dòng. Web hiện các dòng thành những bước nối tiếp nhau; dòng mở đầu bằng `a)`, `b)`, `c)`, `d)` được xếp theo ý.
 
 ## Ghi nguồn
 

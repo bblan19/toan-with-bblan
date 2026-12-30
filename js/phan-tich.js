@@ -51,9 +51,10 @@
         continue;
       }
       if (!cau) continue;
-      if ((m = dong.match(/^(Chuyên đề|Nguồn|Tham khảo|Đáp án|Tư duy|Lời giải|Hướng dẫn giải|Cách khác|Lưu ý)\s*:\s*(.*)$/i))) {
+      if ((m = dong.match(/^(Chuyên đề|Dạng|Nguồn|Tham khảo|Đáp án|Tư duy|Lời giải|Hướng dẫn giải|Cách khác|Lưu ý)\s*:\s*(.*)$/i))) {
         const k = m[1].toLowerCase();
         if (k === 'chuyên đề') cau.cd = m[2].trim();
+        else if (k === 'dạng') { if (m[2].trim()) cau.dang = m[2].trim(); }
         else if (KHOA_DE[k] === 'nguon') { if (m[2].trim()) cau.nguon = docNguon(k, m[2]); }
         else if (k === 'đáp án') { cau.dap = m[2].trim(); o = null; }
         else ghi(cau, KHOA[k], m[2]);
@@ -125,6 +126,7 @@
       p.cau.forEach((c, i) => {
         d.push('', `Câu ${i + 1}.`);
         if (c.cd && c.cd !== de.chuyenDe) d.push('Chuyên đề: ' + c.cd);
+        if (c.dang) d.push('Dạng: ' + c.dang);
         if (c.nguon) d.push(vietNguon(c.nguon));
         d.push(c.de);
         (c.pa || []).forEach((x, j) => d.push(`${'ABCD'[j]}. ${x}`));

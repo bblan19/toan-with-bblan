@@ -74,10 +74,10 @@
     const x = (i) => l + i * (W - l - r) / (ds.length - 1), y = (v) => t + (10 - v) * (H - t - d) / 10;
     const cuoi = ds.length - 1, buoc = Math.ceil(ds.length / Math.max(2, Math.floor(W / 90)));
     o.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Điểm qua ${ds.length} đề, từ ${so(ds[0].diem)} đến ${so(ds[cuoi].diem)}">
-      ${[0, 5, 10].map((v) => `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#dcdde5"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#5a5c6e">${v}</text>`).join('')}
-      <polyline points="${ds.map((k, i) => `${x(i)},${y(k.diem)}`).join(' ')}" fill="none" stroke="#a3164a" stroke-width="2" stroke-linejoin="round"/>
-      ${ds.map((k, i) => `<circle cx="${x(i)}" cy="${y(k.diem)}" r="5" fill="#a3164a" stroke="#fff" stroke-width="2"/>${i % buoc === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#5a5c6e">${ngay(k.luc).match(/\d+\/\d+/)[0]}</text>` : ''}`).join('')}
-      <text x="${x(cuoi) + 10}" y="${y(ds[cuoi].diem) + 5}" font-size="14" font-weight="700" fill="#1c1d2a">${so(ds[cuoi].diem)}</text></svg><div class="chu-thich"></div>`;
+      ${[0, 5, 10].map((v) => `<line x1="${l}" x2="${W - r}" y1="${y(v)}" y2="${y(v)}" stroke="#d7e1f1"/><text x="${l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#4f5d7c">${v}</text>`).join('')}
+      <polyline points="${ds.map((k, i) => `${x(i)},${y(k.diem)}`).join(' ')}" fill="none" stroke="#1557d6" stroke-width="2" stroke-linejoin="round"/>
+      ${ds.map((k, i) => `<circle cx="${x(i)}" cy="${y(k.diem)}" r="5" fill="#1557d6" stroke="#fff" stroke-width="2"/>${i % buoc === 0 ? `<text x="${x(i)}" y="${H - 8}" text-anchor="middle" font-size="12" fill="#4f5d7c">${ngay(k.luc).match(/\d+\/\d+/)[0]}</text>` : ''}`).join('')}
+      <text x="${x(cuoi) + 10}" y="${y(ds[cuoi].diem) + 5}" font-size="14" font-weight="700" fill="#0e1b3a">${so(ds[cuoi].diem)}</text></svg><div class="chu-thich"></div>`;
     const ct = $('.chu-thich', o), svg = $('svg', o);
     const chi = (e) => {
       const b = svg.getBoundingClientRect(), i = Math.max(0, Math.min(cuoi, Math.round(((e.clientX - b.left) / b.width * W - l) / ((W - l - r) / cuoi)))), k = ds[i];
@@ -93,7 +93,7 @@
     cho('Đang lấy danh sách đề…');
     const ds = (await goi('gvDanhSachDe')).reverse();
     main.innerHTML = muc('de') + (ds.length ? `<div class="khung cuon"><table class="bang-kq"><thead><tr><th>Đề</th><th>Số câu</th><th>Học sinh thấy đề</th><th>Cho xem lời giải</th><th></th></tr></thead><tbody>${ds.map((d) => `<tr><td class="ten-de"><b>${esc(d.ten)}</b><br><span class="nho">${d.loai === 'chuyen-de' ? 'Theo dạng: ' + esc(tenCD(d.chuyenDe)) : 'Tổng hợp'}</span></td><td class="mot-dong" data-nhan="Số câu">${d.soCau.join(' + ')}</td>
-      ${['hien', 'xemGiai'].map((k) => `<td data-nhan="${k === 'hien' ? 'Học sinh thấy đề' : 'Cho xem lời giải'}"><label class="hang" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--hong)" data-id="${esc(d.id)}" data-k="${k}" ${d[k] ? 'checked' : ''} aria-label="${k === 'hien' ? 'Học sinh thấy đề' : 'Cho xem lời giải'}: ${esc(d.ten)}"></label></td>`).join('')}
+      ${['hien', 'xemGiai'].map((k) => `<td data-nhan="${k === 'hien' ? 'Học sinh thấy đề' : 'Cho xem lời giải'}"><label class="hang" style="min-height:44px;flex-wrap:nowrap"><input type="checkbox" style="width:20px;height:20px;accent-color:var(--chinh)" data-id="${esc(d.id)}" data-k="${k}" ${d[k] ? 'checked' : ''} aria-label="${k === 'hien' ? 'Học sinh thấy đề' : 'Cho xem lời giải'}: ${esc(d.ten)}"></label></td>`).join('')}
       <td><div class="hang" style="flex-wrap:nowrap"><button class="nut phu gon" data-chep="${esc(d.id)}">Chép liên kết</button><a class="nut nhe gon" href="#/giao-vien/sua/${esc(d.id)}">Sửa</a><button class="nut nhe gon" data-xoa="${esc(d.id)}" data-ten="${esc(d.ten)}">Xoá</button></div></td></tr>`).join('')}</tbody></table></div>`
       : '<div class="khung"><p>Chưa có đề nào.</p><a class="nut" href="#/giao-vien/tep">Tải đề lên</a></div>');
     ganRa();

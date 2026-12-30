@@ -128,22 +128,117 @@
     lichSu().forEach((b) => Object.entries(b.cd || {}).forEach(([k, [d, m]]) => { (t[k] = t[k] || [0, 0]); t[k][0] += d; t[k][1] += m; }));
     return t;
   }
-  function trangChu() {
-    const t = tienDo();
-    const dong = (c) => {
-      const [d, m] = t[c.id] || [0, 0], muc = m ? Math.round(d / m * 10) : 0;
-      return `<a class="dong-cd" href="#/chuyen-de/${c.id}"><strong>${esc(c.ten)}</strong><span class="nho">${esc(c.mo)}</span>
-        <span class="muc">${Array.from({ length: 10 }, (_, i) => `<i class="${i < muc ? 'day-o' : ''}"></i>`).join('')}<span>${m ? `đạt ${Math.round(d / m * 100)}% điểm` : 'chưa làm câu nào'}</span></span></a>`;
+  /* Biểu tượng của từng chuyên đề: vẽ đúng thứ hay gặp trong chuyên đề đó. */
+  const N = (d, them = '') => `<path class="ve" pathLength="1" d="${d}" ${them}/>`, MO = 'opacity=".45"';
+  const HINH_CD = {
+    'ham-so': N('M3 29H31M7 32V3', MO) + N('M9 28C13-4 20 38 30 6'),
+    'toi-uu': N('M3 29H31', MO) + N('M5 29C10 2 24 2 29 29') + '<circle cx="17" cy="8.8" r="2.6" fill="currentColor" stroke="none"/>',
+    'nguyen-ham': '<path d="M8 29V17C14 7 20 21 27 9V29Z" fill="currentColor" stroke="none" opacity=".25"/>' + N('M3 29H31', MO) + N('M4 21C14 3 19 23 31 5'),
+    'vecto': N('M12 21V4M12 21L31 25M12 21L3 31', MO) + N('M12 21L26 8M19.5 8.3L26 8L25.6 14.4'),
+    'oxyz': N('M3 25L12 14H31L22 25Z') + N('M17 3V19M17 25V32'),
+    'xac-suat-dk': N('M4 17L16 8M4 17L16 26M16 8L29 4M16 8L29 13M16 26L29 21M16 26L29 30'),
+    'thong-ke': N('M3 30H31', MO) + N('M5 30V20H11V30M11 30V8H17V30M17 14H23V30M23 23H29V30'),
+    'mu-log': N('M3 29H31M10 32V3', MO) + N('M4 27C17 27 23 21 28 4'),
+    'luong-giac': N('M2 17H32', MO) + N('M2 17C6 1 13 1 17 17S28 33 32 17'),
+    'day-so': '<g fill="currentColor" stroke="none"><circle cx="5" cy="28" r="2.4"/><circle cx="12" cy="19" r="2.4"/><circle cx="19" cy="13.5" r="2.4"/><circle cx="26" cy="11" r="2.4"/></g>' + N('M3 6H31', 'opacity=".45" stroke-dasharray="none"'),
+    'hinh-khong-gian': N('M16 3L3 25L20 31L31 21Z') + N('M16 3L20 31') + N('M3 25L14 17L31 21M16 3L14 17', MO),
+    'dem-xac-suat': N('M8 4H26Q30 4 30 8V26Q30 30 26 30H8Q4 30 4 26V8Q4 4 8 4Z') + '<g fill="currentColor" stroke="none"><circle cx="11" cy="11" r="2.4"/><circle cx="23" cy="11" r="2.4"/><circle cx="17" cy="17" r="2.4"/><circle cx="11" cy="23" r="2.4"/><circle cx="23" cy="23" r="2.4"/></g>',
+    'bpt-he': '<path d="M7 28V13L16 9L25 19V28Z" fill="currentColor" stroke="none" opacity=".25"/>' + N('M3 28H31M7 32V3', MO) + N('M3 14.8L22 6.3M12 4.6L30 24.6')
+  };
+
+  /* Đồ thị y = (x³ − 3x)/2 với điểm chạy và tiếp tuyến: hệ số góc của tiếp tuyến chính là đạo hàm. */
+  function doThi(o) {
+    const f = (x) => (x * x * x - 3 * x) / 2, dh = (x) => 1.5 * (x * x - 1), W = 520, H = 320, k = 88;
+    const px = (x) => W / 2 + x * k * 1.18, py = (y) => H / 2 - y * k;
+    const diem = []; for (let x = -2.05; x <= 2.051; x += 0.05) diem.push(`${px(x).toFixed(1)} ${py(f(x)).toFixed(1)}`);
+    const luoi = []; for (let i = -2; i <= 2; i++) luoi.push(`M${px(i)} 0V${H}`); for (let j = -1; j <= 1; j++) luoi.push(`M0 ${py(j)}H${W}`);
+    o.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${luoi.join('')}" stroke="#2a60d2" stroke-width="1"/><path d="M0 ${H / 2}H${W}M${W / 2} ${H}V0" stroke="#8fb4f7" stroke-width="1.5"/>
+      <path d="M${diem.join('L')}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <line data-tt stroke="#ffd166" stroke-width="3" stroke-linecap="round"/><circle data-d r="8" fill="#ffd166" stroke="#1049bf" stroke-width="3"/></svg>
+      <figcaption><span>Hoành độ <b data-x></b></span><span>Hệ số góc tiếp tuyến <b data-k></b></span><span class="chieu">Hàm số đang <b data-c></b></span></figcaption>`;
+    const tt = $('[data-tt]', o), d = $('[data-d]', o), hai = (v) => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace('-', '−');
+    const ve = (x) => {
+      const g = dh(x), X = px(x), Y = py(f(x)), doc = -g * k / (k * 1.18), dx = 92 / Math.hypot(1, doc);
+      d.setAttribute('cx', X); d.setAttribute('cy', Y);
+      [['x1', X - dx], ['y1', Y - dx * doc], ['x2', X + dx], ['y2', Y + dx * doc]].forEach(([t, v]) => tt.setAttribute(t, v.toFixed(1)));
+      $('[data-x]', o).textContent = hai(x); $('[data-k]', o).textContent = hai(g);
+      $('[data-c]', o).textContent = Math.abs(g) < 0.06 ? (x < 0 ? 'đạt cực đại' : 'đạt cực tiểu') : g > 0 ? 'đồng biến' : 'nghịch biến';
     };
-    main.innerHTML = `<div class="vao"><h1>Ôn thi tốt nghiệp THPT môn Toán</h1>
-      <p class="mo">Đọc lại kiến thức từng chuyên đề, luyện theo dạng, rồi thử sức với đề tổng hợp. Nộp bài là có điểm và lời giải.</p>
+    const yen = matchMedia('(prefers-reduced-motion:reduce)').matches;
+    let pha = -0.9, truoc = 0, giu = 0, khung = 0;
+    const theo = (e) => {
+      const b = $('svg', o).getBoundingClientRect(), x = Math.max(-1.95, Math.min(1.95, ((e.clientX - b.left) / b.width * W - W / 2) / (k * 1.18)));
+      pha = Math.asin(x / 1.95); giu = performance.now() + 1600; ve(x);
+    };
+    o.onpointermove = theo; o.onpointerdown = theo;
+    const chay = (t) => {
+      const buoc = Math.min(50, t - (truoc || t)); truoc = t;
+      if (t > giu) { pha += buoc / 2600; ve(1.95 * Math.sin(pha)); }
+      khung = requestAnimationFrame(chay);
+    };
+    ve(1.95 * Math.sin(pha));
+    if (!yen) khung = requestAnimationFrame(chay);
+    donDep = () => cancelAnimationFrame(khung);
+  }
+
+  function trangChu() {
+    const t = tienDo(), soDang = CD.reduce((s, c) => s + c.dang.length + (c.kho || []).length, 0);
+    const the = (c) => {
+      const [d, m] = t[c.id] || [0, 0], dat = m ? Math.round(d / m * 100) : 0;
+      return `<a class="dong-cd" href="#/chuyen-de/${c.id}"><svg viewBox="0 0 34 34" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${HINH_CD[c.id] || ''}</svg><strong>${esc(c.ten)}</strong><span class="nho">${esc(c.mo)}</span>
+        <span class="muc">${m ? `<i style="--dat:${dat}%"></i>đạt ${dat}% điểm` : 'chưa làm câu nào'}</span></a>`;
+    };
+    main.innerHTML = `<div class="mo-dau"><div><div><h1>Ôn thi tốt nghiệp THPT môn Toán</h1>
+      <p class="mo">${CD.length} chuyên đề với ${soDang} dạng bài có ví dụ giải từng bước. Luyện theo dạng rồi làm đề tổng hợp, nộp bài là có điểm và lời giải.</p>
       <div class="hang"><a class="nut" href="#/de">Làm đề tổng hợp</a><a class="nut phu" href="#/de/chuyen-de">Luyện theo dạng</a></div></div>
-      <div class="phieu tien-do">${[12, 11, 10].map((l) => `<h2>Lớp ${l}</h2>${CD.filter((c) => c.lop === l).map(dong).join('')}`).join('')}</div>
-      <p class="nho" style="margin-top:12px">Mười ô tròn cho biết bạn đã đạt bao nhiêu phần điểm của chuyên đề đó, tính từ các bài đã nộp trên máy này.</p>`;
+      <figure class="do-thi"></figure></div></div>
+      ${[12, 11, 10].map((l) => `<section class="lop"><h2>Lớp ${l}</h2><div class="luoi-cd">${CD.filter((c) => c.lop === l).map(the).join('')}</div></section>`).join('')}
+      <p class="nho" style="margin-top:18px">Thanh màu xanh cho biết bạn đã đạt bao nhiêu phần điểm của chuyên đề đó, tính từ các bài đã nộp trên máy này.</p>`;
+    doThi($('.do-thi'));
+  }
+
+  /* ---------- Lời giải theo từng bước ---------- */
+  /* Mỗi câu của lời giải thành một dòng. Không cắt bên trong công thức, chữ đậm, bảng hay hình. */
+  function tachDong(s) {
+    const ra = [];
+    for (const dong of String(s || '').split('\n').map((x) => x.trim()).filter(Boolean)) {
+      if (/^\|.*\|$|^\[\[hinh:/.test(dong)) { ra.push(dong); continue; }
+      let dau = 0, trongCt = false, trongDam = false;
+      for (let i = 0; i < dong.length; i++) {
+        if (dong[i] === '$') { if (dong[i + 1] === '$') i++; trongCt = !trongCt; continue; }
+        if (trongCt) continue;
+        if (dong.startsWith('**', i)) { trongDam = !trongDam; i++; continue; }
+        if (trongDam) continue;
+        const sau = dong.slice(i + 1), truoc = dong.slice(dau, i);
+        const hetCau = dong[i] === '.' && /^\s+(?:\p{Lu}|\$|\*\*)/u.test(sau) && !/^(?:.{0,3}|(?:Bước|Cách|Trường hợp|Câu)\s*\d+)$/i.test(truoc);
+        const sangY = /[.;]/.test(dong[i]) && /^\s+[b-d]\)\s/.test(sau);
+        if (hetCau || sangY) { ra.push(dong.slice(dau, i + 1).trim()); dau = i + 1; }
+      }
+      if (dong.slice(dau).trim()) ra.push(dong.slice(dau).trim());
+    }
+    return ra;
+  }
+  function hienGiai(s) {
+    const khoi = [];   // mỗi khối: { nhan: '' hoặc chữ cái của ý, dong: [...] }
+    let coY = false;
+    for (const d of tachDong(s)) {
+      const y = d.match(/^([a-d])\)\s*(.*)$/), truoc = khoi[khoi.length - 1];
+      if (y) { coY = true; khoi.push({ nhan: y[1], dong: [y[2]] }); }
+      else if (truoc && (coY || /^\||^\[\[hinh:/.test(d) || /:$/.test(truoc.dong[truoc.dong.length - 1]) && /^\$\$/.test(d))) truoc.dong.push(d);
+      else khoi.push({ nhan: '', dong: [d] });
+    }
+    const ket = (k) => !k.nhan && /^(?:Chọn phương án|Đáp số|Vậy)/.test(k.dong[0]);
+    const cuoi = khoi.length - 1;
+    if (khoi.length < 2) return `<div class="chu">${hienChu(khoi.length ? khoi[0].dong.join('\n') : '')}</div>`;
+    let so = 0;
+    return `<ol class="buoc">${khoi.map((k, i) => {
+      const la = k.nhan || (i === cuoi && ket(k) ? '✓' : ++so);
+      return `<li class="${k.nhan ? 'la-y' : la === '✓' ? 'ket' : ''}"><span class="so-buoc" aria-hidden="true">${la}</span><div class="chu">${hienChu((k.nhan ? `<<${k.nhan}>>` : '') + k.dong.join('\n')).replace(/&lt;&lt;([a-d])&gt;&gt;/, '<span class="an-chu">Ý $1. </span>')}</div></li>`;
+    }).join('')}</ol>`;
   }
 
   const cacDang = (ds, tu) => `<dl>${ds.map(([ten, cach, vd, giai], i) => `<dt>Dạng ${tu + i}. ${esc(ten)}</dt><dd>${hienChu(cach)}
-    <details class="vi-du"><summary><b>Ví dụ.</b> ${hienChu(vd).replace(/<\/?p>/g, '')} <span class="xem">Xem lời giải</span><span class="an">Ẩn lời giải</span></summary><div class="chu">${hienChu(giai)}</div></details></dd>`).join('')}</dl>`;
+    <details class="vi-du"><summary><b>Ví dụ.</b> ${hienChu(vd).replace(/<\/?p>/g, '')} <span class="xem">Xem lời giải</span><span class="an">Ẩn lời giải</span></summary>${hienGiai(giai)}</details></dd>`).join('')}</dl>`;
   async function trangChuyenDe(id) {
     const c = CD.find((x) => x.id === id);
     if (!c) return trangChu();
@@ -174,10 +269,15 @@
     loai = loai === 'chuyen-de' ? loai : 'tong-hop';
     cho('Đang lấy danh sách đề…');
     const ds = (await goi('danhSachDe')).filter((d) => d.loai === loai);
+    const nhom = CD.concat({ id: '', ten: 'Chưa xếp chuyên đề' }).map((c) => [c, ds.filter((d) => (CD.some((x) => x.id === d.chuyenDe) ? d.chuyenDe : '') === c.id)]).filter((x) => x[1].length);
     main.innerHTML = `<h1>Đề luyện</h1><p class="mo">Đề tổng hợp có cấu trúc như đề thi thật: 12 câu chọn phương án, 4 câu đúng sai, 6 câu trả lời ngắn. Đề theo dạng ngắn hơn, chỉ xoay quanh một chuyên đề.</p>
       <div class="loc"><a href="#/de" ${loai === 'tong-hop' ? 'aria-current="page"' : ''}>Đề tổng hợp</a><a href="#/de/chuyen-de" ${loai === 'chuyen-de' ? 'aria-current="page"' : ''}>Đề theo dạng</a></div>
-      ${ds.length ? `<ul class="ds-de">${ds.map(dongDe).join('')}</ul>` : '<div class="khung" style="margin-top:14px"><p>Chưa có đề nào ở mục này. Giáo viên thêm đề trong trang Giáo viên.</p></div>'}
-      ${loai === 'chuyen-de' ? `<h2 class="day">Luyện nhanh 10 câu ngẫu nhiên</h2><p class="nho">Câu hỏi được bốc từ tất cả các đề đang có.</p><div class="loc">${CD.map((c) => `<a href="#/luyen/${c.id}">${esc(c.ten)}</a>`).join('')}</div>` : ''}`;
+      ${loai === 'chuyen-de' && nhom.length > 1 ? `<div class="loc mot-hang" style="margin-top:14px" role="group" aria-label="Lọc theo chuyên đề"><button aria-pressed="true" data-cd="">Tất cả</button>${nhom.map(([c]) => `<button aria-pressed="false" data-cd="${esc(c.id)}">${esc(c.ten)}</button>`).join('')}</div>` : ''}
+      ${ds.length ? (loai === 'chuyen-de' ? nhom.map(([c, x]) => `<section class="nhom-de" id="de-${esc(c.id)}"><div class="hang"><h2>${esc(c.ten)}</h2>${c.id ? `<a class="nut nhe gon" href="#/luyen/${c.id}">Luyện nhanh 10 câu ngẫu nhiên</a>` : ''}</div><ul class="ds-de">${x.map(dongDe).join('')}</ul></section>`).join('') : `<ul class="ds-de">${ds.map(dongDe).join('')}</ul>`) : '<div class="khung" style="margin-top:14px"><p>Chưa có đề nào ở mục này. Giáo viên thêm đề trong trang Giáo viên.</p></div>'}`;
+    $$('[data-cd]', main).forEach((b) => { b.onclick = () => {
+      $$('[data-cd]', main).forEach((x) => x.setAttribute('aria-pressed', x === b));
+      $$('.nhom-de', main).forEach((x) => { x.hidden = !!b.dataset.cd && x.id !== 'de-' + b.dataset.cd; });
+    }; });
   }
 
   /* ---------- Làm bài ---------- */
@@ -291,6 +391,7 @@
         kq.cau.forEach((c) => { const t = cd[c.cd] = cd[c.cd] || [0, 0]; t[0] += c.d; t[1] += c.m; });
         Kho.ghi('lich-su', [{ ma: kq.ma, idDe: id, ten: kq.tenDe, diem: kq.diem, luc: kq.luc, cd }].concat(lichSu()).slice(0, 200));
         Kho.xoa(khoa);
+        vuaNop = kq.ma;
         location.hash = '#/bai/' + kq.ma;
       } catch (e) {
         dangNop = false;
@@ -314,8 +415,17 @@
     else if (c.loai === 'DS') than = `<div class="ds">${[0, 1, 2, 3].map((j) => `<div><div class="chu">${coTrang ? `<p>Ý ${'abcd'[j]}</p>` : hienChu(`${'abcd'[j]}) ${q.y[j]}`)}</div><div class="kq ${c.y[j] ? 'd' : 's'}">${c.y[j] ? '✓' : '✗'} Bạn chọn ${/[ĐS]/.test(c.tl[j] || '') ? c.tl[j] : 'trống'}${q.dap && !c.y[j] ? `, đáp án ${q.dap[j]}` : ''}</div></div>`).join('')}</div>`;
     else than = `<p class="dap-so">Bạn trả lời: <b>${esc(c.tl) || 'trống'}</b>${q.dap ? `. Đáp án: <b>${esc(q.dap)}</b>` : ''}</p>`;
     const muc = q ? [['Tư duy', q.td], ['Lời giải', q.giai], ['Cách làm khác', q.khac], ['Lưu ý', q.luuy]].filter((x) => x[1]) : [];
-    return `<article class="cau kq-${lop}" data-kq="${lop}"><h3>Câu ${i + 1} ${kq}<span class="nhan">${esc(tenCD(c.cd))}</span></h3>${q && !coTrang ? `<div class="chu">${hienChu(q.de)}</div>` : ''}${than}${q ? dongNguon(q.nguon) : ''}
-      ${muc.length ? `<details class="giai" ${dungHet ? '' : 'open'}><summary>Hướng dẫn giải</summary>${muc.map(([t, x]) => `<h4>${t}</h4><div class="chu">${hienChu(x)}</div>`).join('')}</details>` : ''}</article>`;
+    return `<article class="cau kq-${lop}" data-kq="${lop}"><h3>Câu ${i + 1} ${kq}<span class="nhan">${esc(tenCD(c.cd))}</span></h3>${q && q.dang ? `<p class="dang-cau">Dạng: ${esc(q.dang)}</p>` : ''}${q && !coTrang ? `<div class="chu">${hienChu(q.de)}</div>` : ''}${than}${q ? dongNguon(q.nguon) : ''}
+      ${muc.length ? `<details class="giai" ${dungHet ? '' : 'open'}><summary>Hướng dẫn giải</summary>${muc.map(([t, x]) => `<h4>${t}</h4>${/^(Lời giải|Cách làm khác)$/.test(t) ? hienGiai(x) : `<div class="chu">${hienChu(x)}</div>`}`).join('')}</details>` : ''}</article>`;
+  }
+  let vuaNop = '';
+  function thaGiayMau() {
+    if (matchMedia('(prefers-reduced-motion:reduce)').matches) return;
+    const o = document.createElement('div'), r = (a, b) => a + Math.random() * (b - a);
+    o.className = 'giay-mau'; o.setAttribute('aria-hidden', 'true');
+    o.innerHTML = Array.from({ length: 70 }, (_, i) => `<i style="left:${r(0, 100)}%;background:${['#1557d6', '#5b95f5', '#ffd166', '#1a7446'][i % 4]};--x:${r(-90, 90)}px;--g:${r(-700, 700)}deg;--t:${r(1.8, 3.4)}s;--tre:${r(0, .7)}s"></i>`).join('');
+    document.body.append(o);
+    setTimeout(() => o.remove(), 4400);
   }
   async function trangBai(ma) {
     cho('Đang lấy kết quả…');
@@ -324,12 +434,14 @@
     const cd = {};
     k.cau.forEach((c) => { const t = cd[c.cd] = cd[c.cd] || [0, 0]; t[0] += c.d; t[1] += c.m; });
     const yeu = Object.entries(cd).filter(([id, [d, m]]) => d < m && CD.some((x) => x.id === id)).sort((a, b) => a[1][0] / a[1][1] - b[1][0] / b[1][1]).slice(0, 3);
-    main.innerHTML = `<div class="phieu diem"><div><span class="nho">Điểm</span><div class="so-to">${so(k.diem)}</div>${Math.abs(k.cau.reduce((s, c) => s + c.m, 0) - 10) > 1e-6 ? '<span class="nho">đã quy về thang 10</span>' : ''}</div><div><h1 style="font-size:1.35rem;margin-bottom:8px">${esc(k.tenDe)}</h1>${dongNguon(k.nguon)}<dl><dt>Họ tên</dt><dd>${esc(k.hoTen)}</dd><dt>Nộp lúc</dt><dd>${ngay(k.luc)}</dd><dt>Thời gian làm</dt><dd>${phutGiay(k.giay)}</dd><dt>Câu đúng trọn vẹn</dt><dd>${k.dung[0]} trên ${k.dung[1]}</dd>${phan.map(([l, c]) => `<dt>${TEN_PHAN[l].split('.')[0]}</dt><dd>${so(c.reduce((s, x) => s + x.d, 0))} trên ${so(c.reduce((s, x) => s + x.m, 0))} điểm</dd>`).join('')}</dl></div></div>
+    main.innerHTML = `<div class="phieu diem"><div><div class="vong"><svg viewBox="0 0 176 176" aria-hidden="true"><circle cx="88" cy="88" r="80"/>${k.diem > 0 ? `<circle class="day" cx="88" cy="88" r="80" pathLength="100" style="--dat:${k.diem * 10}"/>` : ''}</svg><span class="nho">Điểm</span><div class="so-to">${so(k.diem)}</div></div>${Math.abs(k.cau.reduce((s, c) => s + c.m, 0) - 10) > 1e-6 ? '<span class="nho">đã quy về thang 10</span>' : ''}</div><div><h1 style="font-size:1.35rem;margin-bottom:8px">${esc(k.tenDe)}</h1>${dongNguon(k.nguon)}<dl><dt>Họ tên</dt><dd>${esc(k.hoTen)}</dd><dt>Nộp lúc</dt><dd>${ngay(k.luc)}</dd><dt>Thời gian làm</dt><dd>${phutGiay(k.giay)}</dd><dt>Câu đúng trọn vẹn</dt><dd>${k.dung[0]} trên ${k.dung[1]}</dd>${phan.map(([l, c]) => `<dt>${TEN_PHAN[l].split('.')[0]}</dt><dd>${so(c.reduce((s, x) => s + x.d, 0))} trên ${so(c.reduce((s, x) => s + x.m, 0))} điểm</dd>`).join('')}</dl></div></div>
       ${yeu.length ? `<div class="khung" style="margin-bottom:22px"><h2>Nên ôn lại</h2><p class="hang" style="margin:.7em 0 0">${yeu.map(([id]) => `<a class="nut phu gon" href="#/chuyen-de/${id}">${esc(tenCD(id))}</a>`).join('')}</p></div>` : ''}
       <div class="loc" style="margin-bottom:14px"><button aria-pressed="true" data-loc="">Tất cả các câu</button><button aria-pressed="false" data-loc="sai">Chỉ câu chưa đúng</button></div>
       ${coTrang ? `<details class="khung" style="margin-bottom:14px"><summary>Xem lại đề</summary>${k.trang.map((t, i) => `<img class="trang-de" data-anh="${esc(t)}" alt="Trang ${i + 1} của đề">`).join('')}</details>` : ''}
       ${phan.map(([l, c]) => `<section><h2 class="dau-phan">${TEN_PHAN[l]}</h2>${c.map((x, i) => cauKetQua(x, i, coTrang)).join('')}</section>`).join('')}`;
     napAnh(main);
+    if (vuaNop === ma && k.diem >= 8) thaGiayMau();
+    vuaNop = '';
     $$('[data-loc]', main).forEach((b) => { b.onclick = () => {
       $$('[data-loc]', main).forEach((x) => x.setAttribute('aria-pressed', x === b));
       $$('[data-kq]', main).forEach((x) => { x.hidden = b.dataset.loc === 'sai' && x.dataset.kq === 'dung'; });

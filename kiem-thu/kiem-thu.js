@@ -78,6 +78,15 @@ bai('nguồn: nguyên văn ghi "Nguồn", đổi số liệu ghi "Tham khảo", 
   assert.strictEqual(nop(Object.assign(a, { id: ida }), {}).nguon, a.nguon);
   goi('gvXoaDe', { ve, id: ida }); goi('gvXoaDe', { ve, id: ids });
 });
+bai('dòng "Dạng:" không lẫn vào đề bài, chỉ hiện sau khi nộp', () => {
+  const { de: d, loi } = P.docDe('Tên đề: Đề dạng\nThời gian: 10\n\nPHẦN III\n\nCâu 1.\nDạng: Tên dạng thử\nĐề bài\nĐáp án: 1\n');
+  assert.deepStrictEqual(loi, []); assert.strictEqual(d.phan[0].cau[0].dang, 'Tên dạng thử'); assert.strictEqual(d.phan[0].cau[0].de, 'Đề bài');
+  assert.deepStrictEqual(P.docDe(P.vietDe(d)).de, d);
+  const id = goi('gvLuuDe', { ve, de: d }).id;
+  assert.ok(!JSON.stringify(goi('layDe', { id })).includes('Tên dạng thử'));
+  assert.strictEqual(nop(Object.assign(d, { id }), {}).cau[0].cau.dang, 'Tên dạng thử');
+  goi('gvXoaDe', { ve, id });
+});
 bai('chuyên đề: mỗi dạng đủ tên, cách làm, ví dụ, lời giải; công thức nào cũng đọc được', () => {
   const w = {}; new Function('window', fs.readFileSync(path.join(goc, 'js/chuyen-de.js'), 'utf8'))(w);
   const katex = require('../thu-vien/katex/katex.min.js'), cd = w.CHUYEN_DE;
