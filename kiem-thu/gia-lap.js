@@ -37,7 +37,8 @@
   }
   const bam = (s) => { let a = 0x811c9dc5, b = 0x01000193; for (const ch of s) { a = Math.imul(a ^ ch.codePointAt(0), 16777619) >>> 0; b = Math.imul(b + a, 2654435761) >>> 0; } return a.toString(16) + b.toString(16); };
   const uuid = () => 'xxxxxxxx-xxxx-4xxx-8xxx-xxxxxxxxxxxx'.replace(/x/g, () => Math.floor(Math.random() * 16).toString(16));
-  function taoMay(ma) {
+  /* goiMang(địa chỉ, tuỳ chọn) trả về { ma, tl }; không truyền thì coi như không có mạng. */
+  function taoMay(ma, goiMang) {
     const bang = {}, tt = {}, nho = {};
     const so = { getId: () => 'so', getSheetByName: (t) => bang[t] || null, insertSheet: (t) => (bang[t] = new Bang(t)) };
     const moiTruong = {
@@ -46,11 +47,12 @@
       CacheService: { getScriptCache: () => ({ get: (k) => (k in nho ? nho[k] : null), put: (k, v) => { nho[k] = v; }, remove: (k) => { delete nho[k]; } }) },
       LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
       ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (s) => ({ chu: s, setMimeType() { return this; } }) },
-      Utilities: { getUuid: uuid, base64Encode: (x) => x, computeDigest: (_, s) => bam(s), DigestAlgorithm: {}, Charset: {} }
+      Utilities: { getUuid: uuid, base64Encode: (x) => x, computeDigest: (_, s) => bam(s), DigestAlgorithm: {}, Charset: {} },
+      UrlFetchApp: { fetch: (u, o) => { if (!goiMang) throw new Error('không có mạng'); const r = goiMang(u, o); return { getResponseCode: () => r.ma, getContentText: () => JSON.stringify(r.tl) }; } }
     };
     const k = Object.keys(moiTruong);
-    const { doPost, luuMatKhau_ } = new Function(...k, ma + '\nreturn { doPost, luuMatKhau_ };')(...k.map((x) => moiTruong[x]));
-    return { goi: (chu) => doPost({ postData: { contents: chu } }).chu, datMatKhau: luuMatKhau_, bang, nho };
+    const { doPost, luuMatKhau_, luuBot_, soanHoi_ } = new Function(...k, ma + '\nreturn { doPost, luuMatKhau_, luuBot_, soanHoi_ };')(...k.map((x) => moiTruong[x]));
+    return { goi: (chu) => doPost({ postData: { contents: chu } }).chu, datMatKhau: luuMatKhau_, caiBot: luuBot_, soanHoi: soanHoi_, bang, nho, tt };
   }
   if (typeof module !== 'undefined' && module.exports) module.exports = { taoMay };
   else goc.taoMay = taoMay;

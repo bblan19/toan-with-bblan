@@ -155,7 +155,7 @@
     o.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true"><path d="${luoi.join('')}" stroke="#2a60d2" stroke-width="1"/><path d="M0 ${H / 2}H${W}M${W / 2} ${H}V0" stroke="#8fb4f7" stroke-width="1.5"/>
       <path d="M${diem.join('L')}" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
       <line data-tt stroke="#ffd166" stroke-width="3" stroke-linecap="round"/><circle data-d r="8" fill="#ffd166" stroke="#1049bf" stroke-width="3"/></svg>
-      <figcaption><span>Hoành độ <b data-x></b></span><span>Hệ số góc tiếp tuyến <b data-k></b></span><span class="chieu">Hàm số đang <b data-c></b></span></figcaption>`;
+      <figcaption><span>Hoành độ <b data-x></b></span><span>Hệ số góc <b data-k></b></span><span class="chieu">Hàm số đang <b data-c></b></span></figcaption>`;
     const tt = $('[data-tt]', o), d = $('[data-d]', o), hai = (v) => (Math.abs(v) < 0.005 ? 0 : v).toLocaleString('vi-VN', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace('-', '−');
     const ve = (x) => {
       const g = dh(x), X = px(x), Y = py(f(x)), doc = -g * k / (k * 1.18), dx = 92 / Math.hypot(1, doc);
@@ -237,8 +237,13 @@
     }).join('')}</ol>`;
   }
 
+  /* Nút hỏi bot về đúng câu đang xem. Nội dung gửi kèm giữ ở đây, nút chỉ mang số thứ tự. */
+  const hoiDuoc = [];
+  const nutHoi = (nhan, noiDung, ten) => `<button type="button" class="nut-hoi" data-hoi="${hoiDuoc.push([ten, noiDung]) - 1}">${nhan}</button>`;
+  main.addEventListener('click', (e) => { const n = e.target.closest('[data-hoi]'); if (n && window.Bot) window.Bot.hoiVe(...hoiDuoc[n.dataset.hoi]); });
+
   const cacDang = (ds, tu) => `<dl>${ds.map(([ten, cach, vd, giai], i) => `<dt>Dạng ${tu + i}. ${esc(ten)}</dt><dd>${hienChu(cach)}
-    <details class="vi-du"><summary><b>Ví dụ.</b> ${hienChu(vd).replace(/<\/?p>/g, '')} <span class="xem">Xem lời giải</span><span class="an">Ẩn lời giải</span></summary>${hienGiai(giai)}</details></dd>`).join('')}</dl>`;
+    <details class="vi-du"><summary><b>Ví dụ.</b> ${hienChu(vd).replace(/<\/?p>/g, '')} <span class="xem">Xem lời giải</span><span class="an">Ẩn lời giải</span></summary>${hienGiai(giai)}${nutHoi('Hỏi bot ví dụ này', `Dạng: ${ten}\nĐề bài: ${vd}\nLời giải trên trang: ${giai}`, `Ví dụ dạng ${tu + i}`)}</details></dd>`).join('')}</dl>`;
   async function trangChuyenDe(id) {
     const c = CD.find((x) => x.id === id);
     if (!c) return trangChu();
@@ -332,6 +337,7 @@
 
   function lamBai(id, de, bai, dsMa) {
     const khoa = 'bai:' + id, coTrang = de.trang.length > 0;
+    document.body.classList.add('dang-lam');
     main.innerHTML = `<h1 style="font-size:1.35rem">${esc(de.ten)}</h1>${dongNguon(de.nguon)}<div class="lam co-thanh" style="margin-top:16px"><div>${coTrang
       ? de.trang.map((t, i) => `<img class="trang-de" data-anh="${esc(t)}" alt="Trang ${i + 1} của đề">`).join('')
       : de.phan.map((p) => `<h2 class="dau-phan">${TEN_PHAN[p.loai]}</h2>${p.cau.map((c, i) => theCau(p, c, i)).join('')}`).join('')}</div>
@@ -403,6 +409,8 @@
   }
 
   /* ---------- Kết quả ---------- */
+  const noiDungCau = (c, q) => [`Đề bài: ${q.de}`, ...(q.pa || []).map((x, j) => `${'ABCD'[j]}. ${x}`), ...(q.y || []).map((x, j) => `${'abcd'[j]}) ${x}`),
+    `Đáp án đúng: ${q.dap}`, `Học sinh đã trả lời: ${daTraLoi(c.tl) ? c.tl : 'bỏ trống'}`, q.giai ? `Lời giải trên trang: ${q.giai}` : ''].filter(Boolean).join('\n');
   function cauKetQua(c, i, coTrang) {
     const q = c.cau, dungHet = c.d === c.m, lop = dungHet ? 'dung' : c.d ? 'mot' : 'sai';
     const kq = dungHet ? '<span class="kq d">✓ Đúng</span>' : c.d ? `<span class="kq m">Đúng một phần, ${so(c.d)}/${so(c.m)} điểm</span>` : `<span class="kq s">✗ ${daTraLoi(c.tl) ? 'Sai' : 'Bỏ trống'}</span>`;
@@ -415,7 +423,7 @@
     else if (c.loai === 'DS') than = `<div class="ds">${[0, 1, 2, 3].map((j) => `<div><div class="chu">${coTrang ? `<p>Ý ${'abcd'[j]}</p>` : hienChu(`${'abcd'[j]}) ${q.y[j]}`)}</div><div class="kq ${c.y[j] ? 'd' : 's'}">${c.y[j] ? '✓' : '✗'} Bạn chọn ${/[ĐS]/.test(c.tl[j] || '') ? c.tl[j] : 'trống'}${q.dap && !c.y[j] ? `, đáp án ${q.dap[j]}` : ''}</div></div>`).join('')}</div>`;
     else than = `<p class="dap-so">Bạn trả lời: <b>${esc(c.tl) || 'trống'}</b>${q.dap ? `. Đáp án: <b>${esc(q.dap)}</b>` : ''}</p>`;
     const muc = q ? [['Tư duy', q.td], ['Lời giải', q.giai], ['Cách làm khác', q.khac], ['Lưu ý', q.luuy]].filter((x) => x[1]) : [];
-    return `<article class="cau kq-${lop}" data-kq="${lop}"><h3>Câu ${i + 1} ${kq}<span class="nhan">${esc(tenCD(c.cd))}</span></h3>${q && q.dang ? `<p class="dang-cau">Dạng: ${esc(q.dang)}</p>` : ''}${q && !coTrang ? `<div class="chu">${hienChu(q.de)}</div>` : ''}${than}${q ? dongNguon(q.nguon) : ''}
+    return `<article class="cau kq-${lop}" data-kq="${lop}"><h3>Câu ${i + 1} ${kq}<span class="nhan">${esc(tenCD(c.cd))}</span></h3>${q && q.dang ? `<p class="dang-cau">Dạng: ${esc(q.dang)}</p>` : ''}${q && !coTrang ? `<div class="chu">${hienChu(q.de)}</div>` : ''}${than}${q ? dongNguon(q.nguon) : ''}${q && q.dap && !coTrang ? nutHoi('Hỏi bot câu này', noiDungCau(c, q), `Câu ${i + 1} phần ${{ TN: 'I', DS: 'II', TL: 'III' }[c.loai]}`) : ''}
       ${muc.length ? `<details class="giai" ${dungHet ? '' : 'open'}><summary>Hướng dẫn giải</summary>${muc.map(([t, x]) => `<h4>${t}</h4>${/^(Lời giải|Cách làm khác)$/.test(t) ? hienGiai(x) : `<div class="chu">${hienChu(x)}</div>`}`).join('')}</details>` : ''}</article>`;
   }
   let vuaNop = '';
@@ -457,6 +465,8 @@
   let donDep = null, luot = 0;
   async function dinhTuyen() {
     if (donDep) { donDep(); donDep = null; }
+    document.body.classList.remove('dang-lam');
+    hoiDuoc.length = 0;
     const [trang = '', a = '', b = ''] = decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/');
     const toi = ++luot;
     $$('[data-nav]').forEach((x) => { const n = x.dataset.nav; if (n === trang || (n === '' && trang === 'chuyen-de') || (n === 'de' && /^(lam|luyen)$/.test(trang))) x.setAttribute('aria-current', 'page'); else x.removeAttribute('aria-current'); });

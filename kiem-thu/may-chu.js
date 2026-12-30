@@ -5,7 +5,10 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const { taoMay } = require('./gia-lap.js'), P = require('../js/phan-tich.js');
 const CONG = Number(process.env.PORT) || 8123;
 const goc = path.join(__dirname, '..'), thu = process.argv[2] || path.join(goc, 'de-mau');
-const may = taoMay(fs.readFileSync(path.join(goc, 'backend/Code.gs'), 'utf8'));
+// Bot giả: trả lời một mẫu có sẵn, không gọi ra ngoài và không tốn tiền.
+const MAU_TL = 'Mình làm từng bước nhé.\n\n1. Tính đạo hàm: \\(y\'=3x^2-3\\).\n2. Giải $y\'=0$ được $x=\\pm1$.\n3. Xét dấu: $y\'<0$ khi $-1<x<1$.\n\n**Kết luận:** hàm số nghịch biến trên $(-1;1)$.';
+const may = taoMay(fs.readFileSync(path.join(goc, 'backend/Code.gs'), 'utf8'), () => ({ ma: 200, tl: { stop_reason: 'end_turn', content: [{ type: 'text', text: MAU_TL }] } }));
+if (!process.env.KHONG_BOT) may.caiBot('khoa-gia', 'model-gia', 60);
 may.datMatKhau('mat-khau-thu');
 const { ve } = JSON.parse(may.goi(JSON.stringify({ hanhDong: 'dangNhap', matKhau: 'mat-khau-thu' }))).duLieu;
 for (const t of fs.readdirSync(thu).filter((x) => x.endsWith('.txt'))) may.goi(JSON.stringify({ hanhDong: 'gvLuuDe', ve, de: P.docDe(fs.readFileSync(path.join(thu, t), 'utf8')).de }));

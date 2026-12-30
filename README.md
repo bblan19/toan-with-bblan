@@ -44,6 +44,18 @@ window.CAU_HINH = {
 
 Vào trang web, mục **Giáo viên → Tải đề lên → Chọn tệp**, chọn cùng lúc tất cả các tệp `.txt` trong bộ đề ban đầu rồi bấm **Đăng**.
 
+### 5. Cài bot hỏi bài (không bắt buộc)
+
+Bot dùng Claude của Anthropic, tính tiền theo lượng chữ hỏi và trả lời, trừ vào tài khoản của người có khoá. Chưa cài thì web vẫn chạy bình thường, chỉ không có nút **Hỏi bài**.
+
+1. Tạo tài khoản ở <https://console.anthropic.com>, nạp tiền, đặt giới hạn chi tiêu hằng tháng, rồi tạo một khoá API.
+2. Mở Google Sheet, chọn menu **Toán with bblan → Cài bot hỏi bài**. Dán khoá, chọn model, đặt số câu tối đa mỗi ngày cho cả web (để trống là 60). Nếu Google hỏi quyền kết nối ra ngoài thì chọn **Allow**.
+3. Mở lại trang web, nút **Hỏi bài** hiện ở góc dưới bên phải.
+
+Khoá chỉ được lưu trong Apps Script, không gửi về trang web. Đừng dán khoá vào tệp nào trong kho này. Muốn tắt bot thì chọn **Tắt bot hỏi bài** trong cùng menu.
+
+Nút **Hỏi bài** được ẩn khi học sinh đang làm bài. Câu hỏi và nội dung bài đang xem được gửi tới Anthropic để trả lời, tên học sinh thì không. Bot có thể tính sai, học sinh nên đối chiếu với lời giải trên trang.
+
 ## Thêm đề về sau
 
 | Bạn có | Làm thế nào |
@@ -99,6 +111,7 @@ index.html, css/, js/     trang web, không cần bước biên dịch
 js/chuyen-de.js           nội dung 13 chuyên đề; mỗi dạng gồm tên, cách làm, ví dụ, lời giải
                           (`dang` là dạng thường gặp, `kho` là dạng vận dụng, vận dụng cao)
 js/phan-tich.js           bộ đọc đề viết bằng chữ
+js/bot.js                 khung trò chuyện của bot hỏi bài
 hinh/                     hình vẽ của các đề ban đầu
 logo/                     logo, ảnh đại diện, biểu tượng (SVG và PNG)
 backend/                  mã chạy trên Google Apps Script
