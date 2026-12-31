@@ -254,8 +254,13 @@ Lời giải: $x^2\\Big|_0^3=9$.
 
   async function dangTepChu(o, ds) {
     const kq = await Promise.all(ds.map(async (t) => { const { de } = P.docDe(await t.text()); if (!de.ten) de.ten = t.name.replace(/\.txt$/i, ''); return { tep: t.name, de, loi: P.kiemDe(de, dsCD) }; }));
+    // Đề trùng tên với đề đang có thì thay nội dung đề cũ, giữ liên kết, điểm đã nộp và các ô ẩn hiện.
+    o.innerHTML = '<p class="cho">Đang so với các đề đang có…</p>';
+    let dangCo;
+    try { dangCo = await goi('gvDanhSachDe'); } catch (err) { o.innerHTML = `<div class="bao-loi" style="margin-top:16px">${esc(err.message)}</div>`; return; }
+    kq.forEach((k) => { const cu = dangCo.filter((d) => d.ten === k.de.ten); if (cu.length === 1) { k.cu = true; Object.assign(k.de, { id: cu[0].id, hien: cu[0].hien, xemGiai: cu[0].xemGiai }); } });
     const tot = kq.filter((k) => !k.loi.length);
-    o.innerHTML = `<ul class="ds-de" style="margin-top:18px">${kq.map((k, i) => `<li><div class="than"><b>${esc(k.de.ten)}</b><p class="nho">${esc(k.tep)}. ${k.de.phan.reduce((s, p) => s + p.cau.length, 0)} câu</p>${k.loi.length ? hopLoi(k.loi) : ''}</div><span class="nhan ${k.loi.length ? '' : 'tot'}" data-tt="${i}">${k.loi.length ? 'Chưa đăng được' : 'Sẵn sàng'}</span></li>`).join('')}</ul>${tot.length ? `<button class="nut" id="dang-het" style="margin-top:16px">Đăng ${tot.length} đề</button>` : ''}`;
+    o.innerHTML = `<ul class="ds-de" style="margin-top:18px">${kq.map((k, i) => `<li><div class="than"><b>${esc(k.de.ten)}</b><p class="nho">${esc(k.tep)}. ${k.de.phan.reduce((s, p) => s + p.cau.length, 0)} câu</p>${k.loi.length ? hopLoi(k.loi) : ''}</div><span class="nhan ${k.loi.length ? '' : 'tot'}" data-tt="${i}">${k.loi.length ? 'Chưa đăng được' : k.cu ? 'Sẽ thay đề đang có' : 'Đề mới'}</span></li>`).join('')}</ul>${tot.length ? `<button class="nut" id="dang-het" style="margin-top:16px">Đăng ${tot.length} đề</button>` : ''}`;
     if (!tot.length) return;
     $('#dang-het').onclick = async (e) => {
       const nut = e.target; nut.disabled = true;

@@ -221,7 +221,11 @@
   function hienGiai(s) {
     const khoi = [];   // mỗi khối: { nhan: '' hoặc chữ cái của ý, dong: [...] }
     let coY = false;
-    for (const d of tachDong(s)) {
+    // Lời giải viết theo bước có tên: mỗi dòng mở đầu bằng **Tên bước.** là một bước, các dòng sau thuộc bước đó.
+    const goc = String(s || '').split('\n').map((x) => x.trim()).filter(Boolean), tenBuoc = /^\*\*(?!Đúng|Sai)[^*]+\*\*/;
+    const coTen = goc.length > 1 && tenBuoc.test(goc[0]) && goc.filter((d) => tenBuoc.test(d)).length > 1;
+    if (coTen) goc.forEach((d, i) => { if (tenBuoc.test(d) || (i === goc.length - 1 && /^Vậy/.test(d))) khoi.push({ nhan: '', dong: [d] }); else khoi[khoi.length - 1].dong.push(d); });
+    else for (const d of tachDong(s)) {
       const y = d.match(/^([a-d])\)\s*(.*)$/), truoc = khoi[khoi.length - 1];
       if (y) { coY = true; khoi.push({ nhan: y[1], dong: [y[2]] }); }
       else if (truoc && (coY || /^\||^\[\[hinh:/.test(d) || /:$/.test(truoc.dong[truoc.dong.length - 1]) && /^\$\$/.test(d))) truoc.dong.push(d);
@@ -231,7 +235,7 @@
     const cuoi = khoi.length - 1;
     if (khoi.length < 2) return `<div class="chu">${hienChu(khoi.length ? khoi[0].dong.join('\n') : '')}</div>`;
     let so = 0;
-    return `<ol class="buoc">${khoi.map((k, i) => {
+    return `<ol class="buoc${coTen ? ' co-ten' : ''}">${khoi.map((k, i) => {
       const la = k.nhan || (i === cuoi && ket(k) ? '✓' : ++so);
       return `<li class="${k.nhan ? 'la-y' : la === '✓' ? 'ket' : ''}"><span class="so-buoc" aria-hidden="true">${la}</span><div class="chu">${hienChu((k.nhan ? `<<${k.nhan}>>` : '') + k.dong.join('\n')).replace(/&lt;&lt;([a-d])&gt;&gt;/, '<span class="an-chu">Ý $1. </span>')}</div></li>`;
     }).join('')}</ol>`;

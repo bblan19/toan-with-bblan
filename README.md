@@ -62,7 +62,7 @@ Nút **Hỏi bài** được ẩn khi học sinh đang làm bài. Câu hỏi và
 | --- | --- |
 | Tệp PDF hoặc ảnh chụp đề | **Tải đề lên**, chọn tệp, điền đáp án. Học sinh đọc đề trên trang và tô vào phiếu. |
 | Tệp Word | Lưu thành PDF rồi làm như trên. |
-| Tệp `.txt` viết theo mẫu | **Tải đề lên**, chọn nhiều tệp cùng lúc cũng được. |
+| Tệp `.txt` viết theo mẫu | **Tải đề lên**, chọn nhiều tệp cùng lúc cũng được. Đề trùng tên với đề đang có thì thay nội dung đề cũ. |
 | Đề muốn tự gõ | **Soạn đề**, có bản xem trước ngay bên cạnh và nút chèn hình. |
 
 Đề PDF chỉ có điểm và đáp án. Đề viết bằng chữ có thêm lời giải từng câu và được dùng cho phần Luyện nhanh.
