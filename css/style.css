@@ -94,7 +94,7 @@ dialog{border:0;border-radius:12px;padding:24px;max-width:min(440px,92vw);color:
 .vi-du>.chu{padding:0 14px 8px}.vi-du>.buoc{padding:4px 14px 14px;margin:0}
 .vi-du .xem,.vi-du .an{display:block;width:fit-content;margin-top:3px;color:var(--chinh);font-weight:500;text-decoration:underline;text-underline-offset:3px}
 .vi-du[open] .xem,.vi-du:not([open]) .an{display:none}
-.nhac li{padding-left:26px;position:relative}.nhac li::before{content:"✗";position:absolute;left:4px;color:var(--sai);font-weight:700}
+.kien-thuc .nhac li{padding-left:28px;position:relative}.nhac li::before{content:"✗";position:absolute;left:4px;color:var(--sai);font-weight:700}
 
 /* Danh sách đề */
 .ds-de{list-style:none;margin:14px 0 0;padding:0;background:var(--giay);border:1px solid var(--ke);border-radius:var(--r)}
